@@ -24,7 +24,9 @@
     <meta property="twitter:title" content="Play - Free Open Source HTML Bootstrap Template by UIdeck">
     <meta property="twitter:description" content="Play - Free Open Source HTML Bootstrap Template by UIdeck Team">
     <meta property="twitter:image" content="https://uideck.com/wp-content/uploads/2021/09/play-meta-bs.jpg">
+<!-- FONT AWESOME -->
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <!--====== Favicon Icon ======-->
     <link
       rel="shortcut icon"
@@ -37,6 +39,7 @@
     <link rel="stylesheet" href="{% static 'css/animate.css' %}" />
     <link rel="stylesheet" href="{% static 'css/lineicons.css' %}" />
     <link rel="stylesheet" href="{% static 'css/ud-styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/aichat.css' %}"
   </head>
   <body>
     <!-- ====== Header Start ====== -->
@@ -173,8 +176,27 @@
             </div>
           </div>
         </div>
+<button id="chatIconBtn"><i class="fas fa-comments"></i></button>
+
+<!-- ====== Chat Widget ======= -->
+<div id="chatWidget">
+  <div id="chatHeader">
+    AI Assistant
+    <div id="chatSubheader">Powered by AI · Ask anything, 24/7</div>
+  </div>
+
+  <div id="chatMessages"></div>
+
+  <div id="chatInputArea">
+    <input id="chatInput" type="text" placeholder="Type a message..." />
+    <button id="sendBtn">→</button>
+  </div>
+</div>
       </div>
     </section>
+
+<script src="{% static 'js/aichat.js' %}"></script>
+
     <!-- ====== Hero End ====== -->
 
     <!-- ====== Features Start ====== -->
