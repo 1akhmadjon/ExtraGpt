@@ -15,8 +15,15 @@ def home_view(request):
 
     return render(request,"base.html")
 
+def playground_view(request):
+    return render(request, "playground.html")
+
 def register_view(request):
     return render(request,"register.html")
+def mybots_view(request):
+    return render(request, "my_bots.html")
+def dashboard_view(request):
+    return render(request, "dashboard.html")
 
 def login_view(request):
     return render(request,"login.html")

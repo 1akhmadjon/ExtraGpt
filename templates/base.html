@@ -11,7 +11,7 @@
     <meta name="title" content="Play - Free Open Source HTML Bootstrap Template by UIdeck">
     <meta name="description" content="Play - Free Open Source HTML Bootstrap Template by UIdeck Team">
 
-    <!-- Open Graph / Facebook -->
+    
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://uideck.com/play/">
     <meta property="og:title" content="Play - Free Open Source HTML Bootstrap Template by UIdeck">
@@ -25,7 +25,6 @@
     <meta property="twitter:description" content="Play - Free Open Source HTML Bootstrap Template by UIdeck Team">
     <meta property="twitter:image" content="https://uideck.com/wp-content/uploads/2021/09/play-meta-bs.jpg">
 <!-- FONT AWESOME -->
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <!--====== Favicon Icon ======-->
     <link
@@ -68,54 +67,52 @@
                     <a class="ud-menu-scroll " href="{% url 'home' %}">Home</a>
                   </li>
                   <li class="nav-item">
-                    <a class="ud-menu-scroll" href="#about">About</a>
+                    <a class="ud-menu-scroll" href="{% url 'dashboard' %}">Playground</a>
                   </li>
                   <li class="nav-item">
                     <a class="ud-menu-scroll" href="#pricing">Pricing</a>
                   </li>
-                  <li class="nav-item">
-                    <a class="ud-menu-scroll" href="#team">Team</a>
-                  </li>
+                
                   <li class="nav-item">
                     <a class="ud-menu-scroll" href="#contact">Contact</a>
                   </li>
-                  <li class="nav-item nav-item-has-children">
-                    <a href="javascript:void(0)"> Pages </a>
-                    <ul class="ud-submenu">
-                      <li class="ud-submenu-item">
-                        <a href="about.html" class="ud-submenu-link">
-                          About Page
-                        </a>
-                      </li>
-                      <li class="ud-submenu-item">
-                        <a href="pricing.html" class="ud-submenu-link">
-                          Pricing Page
-                        </a>
-                      </li>
-                      <li class="ud-submenu-item">
-                        <a href="contact.html" class="ud-submenu-link">
-                          Contact Page
-                        </a>
-                      </li>
-                      <li class="ud-submenu-item">
-                        <a href="blog.html" class="ud-submenu-link">
-                          Blog Grid Page
-                        </a>
-                      </li>
-                      <li class="ud-submenu-item">
-                        <a href="blog-details.html" class="ud-submenu-link">
-                          Blog Details Page
-                        </a>
-                      </li>
-                      <li class="ud-submenu-item">
-                        <a href="{% url 'login' %}" class="ud-submenu-link">
-                          Sign In Page
-                        </a>
-                      </li>
-                      <li class="ud-submenu-item">
-                        <a href="404.html" class="ud-submenu-link">404 Page</a>
-                      </li>
-                    </ul>
+                  <!-- <li class="nav-item nav-item-has-children"> -->
+                  <!--   <a href="javascript:void(0)"> Pages </a> -->
+                    <!-- <ul class="ud-submenu"> -->
+                    <!--   <li class="ud-submenu-item"> -->
+                    <!--     <a href="about.html" class="ud-submenu-link"> -->
+                    <!--       About Page -->
+                    <!--     </a> -->
+                    <!--   </li> -->
+                    <!--   <li class="ud-submenu-item"> -->
+                    <!--     <a href="pricing.html" class="ud-submenu-link"> -->
+                    <!--       Pricing Page -->
+                    <!--     </a> -->
+                    <!--   </li> -->
+                    <!--   <li class="ud-submenu-item"> -->
+                    <!--     <a href="contact.html" class="ud-submenu-link"> -->
+                    <!--       Contact Page -->
+                    <!--     </a> -->
+                    <!--   </li> -->
+                    <!--   <li class="ud-submenu-item"> -->
+                    <!--     <a href="blog.html" class="ud-submenu-link"> -->
+                    <!--       Blog Grid Page -->
+                    <!--     </a> -->
+                    <!--   </li> -->
+                    <!--   <li class="ud-submenu-item"> -->
+                    <!--     <a href="blog-details.html" class="ud-submenu-link"> -->
+                    <!--       Blog Details Page -->
+                    <!--     </a> -->
+                    <!--   </li> -->
+                    <!--   <li class="ud-submenu-item"> -->
+                    <!--     <a href="{% url 'login' %}" class="ud-submenu-link"> -->
+                    <!--       Sign In Page -->
+                    <!--     </a> -->
+                    <!--   </li> -->
+                    <!--   <li class="ud-submenu-item"> -->
+                    <!--     <a href="404.html" class="ud-submenu-link">404 Page</a> -->
+                    <!--   </li> -->
+                    <!-- </ul> -->
                   </li>
                 </ul>
               </div>
@@ -1255,48 +1252,60 @@
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'js/wow.min.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
-    <script>
-      // ==== for menu scroll
-      const pageLink = document.querySelectorAll(".ud-menu-scroll");
+   
+<script>
+  // ==== for menu scroll
+  const pageLinks = document.querySelectorAll(".ud-menu-scroll");
 
-      pageLink.forEach((elem) => {
-        elem.addEventListener("click", (e) => {
-          e.preventDefault();
-          document.querySelector(elem.getAttribute("href")).scrollIntoView({
+  pageLinks.forEach((elem) => {
+    const href = elem.getAttribute("href");
+
+    // Only apply scroll behavior if it's an anchor link
+    if (href && href.startsWith("#")) {
+      elem.addEventListener("click", (e) => {
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({
             behavior: "smooth",
-            offsetTop: 1 - 60,
+            block: "start"
           });
-        });
+        }
       });
+    }
+  });
 
-      // section menu active
-      function onScroll(event) {
-        const sections = document.querySelectorAll(".ud-menu-scroll");
-        const scrollPos =
-          window.pageYOffset ||
-          document.documentElement.scrollTop ||
-          document.body.scrollTop;
+  // section menu active
+  function onScroll(event) {
+    const pageLinks = document.querySelectorAll(".ud-menu-scroll");
+    const scrollPos =
+      window.pageYOffset ||
+      document.documentElement.scrollTop ||
+      document.body.scrollTop;
 
-        for (let i = 0; i < sections.length; i++) {
-          const currLink = sections[i];
-          const val = currLink.getAttribute("href");
-          const refElement = document.querySelector(val);
-          const scrollTopMinus = scrollPos + 73;
-          if (
-            refElement.offsetTop <= scrollTopMinus &&
-            refElement.offsetTop + refElement.offsetHeight > scrollTopMinus
-          ) {
-            document
-              .querySelector(".ud-menu-scroll")
-              .classList.remove("active");
-            currLink.classList.add("active");
-          } else {
-            currLink.classList.remove("active");
-          }
+    pageLinks.forEach((currLink) => {
+      const val = currLink.getAttribute("href");
+
+      // Only apply logic if it's an anchor link
+      if (val && val.startsWith("#")) {
+        const refElement = document.querySelector(val);
+        const scrollTopMinus = scrollPos + 73;
+
+        if (
+          refElement &&
+          refElement.offsetTop <= scrollTopMinus &&
+          refElement.offsetTop + refElement.offsetHeight > scrollTopMinus
+        ) {
+          document.querySelectorAll(".ud-menu-scroll").forEach(link =>
+            link.classList.remove("active")
+          );
+          currLink.classList.add("active");
         }
       }
+    });
+  }
 
-      window.document.addEventListener("scroll", onScroll);
-    </script>
+  window.addEventListener("scroll", onScroll);
+</script>
   </body>
 </html>

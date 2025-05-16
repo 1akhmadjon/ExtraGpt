@@ -1,0 +1,26 @@
+
+{% extends "playground.html" %}
+
+{% block title %}My Bots{% endblock %}
+
+{% block content %}
+
+<div class="my-bots-page">
+  <div class="top-bar">
+    <input type="text" id="botSearch" placeholder="Search your bots..." />
+    <button id="newBotBtn"><i class="fas fa-plus"></i> New Bot</button>
+  </div>
+
+  <div class="bot-list" id="botList">
+    <!-- Example bot cards -->
+    <div class="bot-card">
+      <h3>Echo Bot</h3>
+      <p>Replies with the same message.</p>
+    </div>
+    <div class="bot-card">
+      <h3>Weather Bot</h3>
+      <p>Gives daily weather updates.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
