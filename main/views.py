@@ -27,7 +27,8 @@ def dashboard_view(request):
 
 def login_view(request):
     return render(request,"login.html")
-
+def addbot_view(request):
+    return render(request, "addbot.html")
 
 class GoogleLoginURLView(APIView):
     permission_classes = [AllowAny]

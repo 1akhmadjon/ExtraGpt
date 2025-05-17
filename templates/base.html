@@ -38,7 +38,9 @@
     <link rel="stylesheet" href="{% static 'css/animate.css' %}" />
     <link rel="stylesheet" href="{% static 'css/lineicons.css' %}" />
     <link rel="stylesheet" href="{% static 'css/ud-styles.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/aichat.css' %}"
+    <link rel="stylesheet" href="{% static 'css/aichat.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/playgroundGuest.css'%}" />
+
   </head>
   <body>
     <!-- ====== Header Start ====== -->
@@ -67,7 +69,7 @@
                     <a class="ud-menu-scroll " href="{% url 'home' %}">Home</a>
                   </li>
                   <li class="nav-item">
-                    <a class="ud-menu-scroll" href="{% url 'dashboard' %}">Playground</a>
+                    <a class="ud-menu-scroll" href="#playground">Playground</a>
                   </li>
                   <li class="nav-item">
                     <a class="ud-menu-scroll" href="#pricing">Pricing</a>
@@ -173,26 +175,10 @@
             </div>
           </div>
         </div>
-<button id="chatIconBtn"><i class="fas fa-comments"></i></button>
 
-<!-- ====== Chat Widget ======= -->
-<div id="chatWidget">
-  <div id="chatHeader">
-    AI Assistant
-    <div id="chatSubheader">Powered by AI · Ask anything, 24/7</div>
-  </div>
-
-  <div id="chatMessages"></div>
-
-  <div id="chatInputArea">
-    <input id="chatInput" type="text" placeholder="Type a message..." />
-    <button id="sendBtn">→</button>
-  </div>
-</div>
       </div>
     </section>
 
-<script src="{% static 'js/aichat.js' %}"></script>
 
     <!-- ====== Hero End ====== -->
 
@@ -311,6 +297,14 @@
       </div>
     </section>
     <!-- ====== About End ====== -->
+
+    <!-- ====== Playground Start ======-->
+    <section id="playground">
+
+    </section>
+      {% include "components/playgroundGuest.html" %}
+
+    <!-- ====== Playground End ======-->
 
     <!-- ====== Pricing Start ====== -->
     <section id="pricing" class="ud-pricing">
@@ -1252,6 +1246,7 @@
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'js/wow.min.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/playgroundGuest.js' %}"></script>
    
 <script>
   // ==== for menu scroll

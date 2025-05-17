@@ -72,10 +72,9 @@
   font-size: 1rem;
   text-decoration: none;
   cursor: pointer;
-  margin-top: 300px;
   transition: background 0.3s ease;
 }
 
-.welcome-box button:hover {
+.addFirstBot:hover {
   background-color: #3730a3;
 }

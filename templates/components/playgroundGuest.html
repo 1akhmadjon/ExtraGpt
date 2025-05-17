@@ -1,0 +1,24 @@
+
+<div class="playground-card" role="main" aria-label="AI Chat Playground">
+  <aside class="playground-left">
+    <h2>Choose Model</h2>
+    <select id="modelSelect" class="model-select" aria-label="Select AI model">
+      <option value="gpt-4">GPT-4</option>
+      <option value="gpt-3.5">GPT-3.5</option>
+    </select>
+
+    <h2>AI Instructions</h2>
+    <textarea id="aiInstructions" placeholder="Write instructions for the AI (e.g., friendly, professional, funny)" aria-label="AI Instructions"></textarea>
+  </aside>
+
+  <section class="playground-right">
+    <h2>Chat Playground</h2>
+    <div id="chatBox" class="chat-box" aria-live="polite" aria-relevant="additions" role="log">
+      <div class="chat-message bot">Hi there! I'm your assistant. How can I help you today?</div>
+    </div>
+    <form id="chatForm" class="chat-input-container" role="search" aria-label="Send message form">
+      <input type="text" id="chatInput" placeholder="Type a message..." autocomplete="off" required aria-required="true" aria-label="Message input"/>
+      <button type="submit" class="send-btn" aria-label="Send message">Send</button>
+    </form>
+  </section>
+</div>

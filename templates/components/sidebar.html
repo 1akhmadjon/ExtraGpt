@@ -1,22 +1,22 @@
 
 {% load static %}
-<aside class="sidebar">
+<aside class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2 class="logo-text">
       <i class="fas fa-bolt"></i> 
-      <span class="logo-title">Playfound</span>
+      <span class="logo-title">ExtraGPT</span>
     </h2>
   </div>
 
   <ul class="sidebar-menu">
     <li>
-      <a href="{% url 'dashboard' %}">
+      <a href="{% url 'dashboard' %}" class="{% if request.path == '/playground/dashboard/' %}active{% endif %}">
         <i class="fas fa-home"></i>
         <span class="menu-text">Home</span>
       </a>
     </li>
     <li>
-      <a href="{% url 'my_bots' %}">
+      <a href="{% url 'my_bots' %}" class="{% if request.path == '/playground/mybots/' %}active{% endif %}">
         <i class="fas fa-robot"></i>
         <span class="menu-text">My Bots</span>
       </a>
