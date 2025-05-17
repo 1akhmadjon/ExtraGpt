@@ -1,0 +1,81 @@
+
+.dashboard-container {
+  padding: 2rem;
+  color: #e5e5e5;
+  background-color: #121212;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.dashboard-header h1 {
+  margin-bottom: 0.2rem;
+  font-size: 2rem;
+}
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.card {
+  background-color: #1f1f1f;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.04);
+  text-align: center;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.card h3 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+  color: #ccc;
+}
+
+.card p {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #fff;
+}
+
+.welcome-box {
+  margin-top: 3rem;
+  background-color: #1a1a1a;
+  padding: 2rem;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.welcome-box h2 {
+  font-size: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-box p {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  color: #aaa;
+}
+
+.addFirstBot {
+  background-color: #4f46e5;
+  border: none;
+  padding: 0.8rem 1.5rem;
+  border-radius: 8px;
+  color: white;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 300px;
+  transition: background 0.3s ease;
+}
+
+.welcome-box button:hover {
+  background-color: #3730a3;
+}

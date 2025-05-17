@@ -1,2 +1,5 @@
 .main-playground-wrap {
+  flex: 1;
+  background-color: #f5f6fa;
+  overflow: auto;
 }

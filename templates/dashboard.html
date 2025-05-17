@@ -4,6 +4,35 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<h1>This is your Dashboard</h1>
-<p>Everything related to your data and controls goes here.</p>
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>Dashboard</h1>
+    <p>Welcome back, <strong>User</strong> 👋</p>
+  </div>
+
+  <div class="dashboard-cards">
+    <div class="card">
+      <h3>Your Bots</h3>
+      <p>2</p>
+    </div>
+    <div class="card">
+      <h3>Conversations</h3>
+      <p>158</p>
+    </div>
+    <div class="card">
+      <h3>Total Spending</h3>
+      <p>$12.45</p>
+    </div>
+    <div class="card">
+      <h3>API Usage</h3>
+      <p>4,123 reqs</p>
+    </div>
+  </div>
+
+  <div class="welcome-box">
+    <h2>Hello, User 👋</h2>
+    <p>Looks like you haven’t added a bot yet.</p>
+       <a class="addFirstBot" href="{% url 'my_bots' %}">Add a new bot</a>
+  </div>
+</div>
 {% endblock %}
