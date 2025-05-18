@@ -2,6 +2,9 @@
 const chatForm = document.getElementById('chatForm');
 const chatInput = document.getElementById('chatInput');
 const chatBox = document.getElementById('chatBox');
+const left = document.querySelector('.playground-left');
+const right = document.querySelector('.playground-right');
+const divider = document.getElementById('divider');
 
 chatForm.addEventListener('submit', async (e) => {
   e.preventDefault();
