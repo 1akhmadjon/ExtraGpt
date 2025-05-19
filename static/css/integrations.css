@@ -1,79 +1,143 @@
 
-.integrations-container {
-  width: 100%;
-  padding: 100px 40px 40px; /* top padding adjusted for fixed topbar */
+body {
   background-color: #0f0f0f;
-  color: #eaeaea;
-  min-height: 100vh;
-  box-sizing: border-box;
-  overflow: hidden;
+  color: #e0e0e0;
+  font-family: 'Inter', sans-serif;
 }
-.integrations-content {
-  overflow-y: scroll;
-  height: 900px;
+
+.integrations-wrapper {
+  padding: 90px 24px;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
 }
-.integrations-container h2 {
+
+.integrations-header {
+  margin-bottom: 40px;
+
+}
+
+.integrations-header h2 {
   font-size: 28px;
-  margin-bottom: 10px;
+  font-weight: 600;
+  color: #fff;
 }
 
 .subtext {
-  font-size: 16px;
-  color: #999;
-  margin-bottom: 40px;
-}
-
-.integration-options {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-.integration-card {
-  background-color: #1a1a1a;
-  padding: 25px;
-  width: 100%;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.integration-card h3 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.integration-card p {
+  color: #888;
   font-size: 14px;
-  color: #bbb;
+  margin-top: 8px;
 }
 
-.integration-card input {
-  background-color: #2d2d2d;
+
+.integration-row {
+  display: flex;
+  flex-direction: column;  /* stack vertically */
+  gap: 24px;
+  align-items: right;     /* center horizontally */
+}
+
+.integration-box {
+  background-color: #181818;
+  border: 1px solid #2a2a2a;
+  padding: 24px;
+  border-radius: 12px;
+  flex: 1;
+  min-width: 280px;
+  max-width: 400px;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+.integration-box:hover {
+  background-color: #222;
+}
+
+.integration-box h3 {
+  font-size: 18px;
   color: #fff;
-  border: none;
-  padding: 10px;
-  font-size: 14px;
-  width: 100%;
-  box-sizing: border-box;
+  margin-bottom: 8px;
 }
 
-.integration-card input:focus {
-  outline: 2px solid #357abd;
+.integration-box p {
+  font-size: 13px;
+  color: #aaa;
+  margin-bottom: 16px;
 }
 
-.integration-card button {
-  background-color: #357abd;
-  border: none;
+.integration-box button {
+  background-color: #3b82f6;
   color: white;
-  padding: 10px;
-  font-weight: bold;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-weight: 500;
   font-size: 14px;
   cursor: pointer;
-  transition: background-color 0.3s ease;
 }
 
-.integration-card button:hover {
-  background-color: #2d2d2d;
+.integration-box button:hover {
+  background-color: #2563eb;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+}
+
+.integration-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #1c1c1c;
+  padding: 32px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  z-index: 1000;
+  display: none;
+}
+
+.integration-modal .modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-content h3 {
+  color: #fff;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.modal-content input {
+  background: #111;
+  border: 1px solid #333;
+  padding: 12px;
+  border-radius: 8px;
+  color: #fff;
+}
+
+.modal-content button {
+  padding: 12px;
+  background-color: #3b82f6;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.modal-content button:hover {
+  background-color: #2563eb;
+}
+
+
+.integration-modal.show {
+  display: block;
 }

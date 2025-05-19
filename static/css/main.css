@@ -7,12 +7,12 @@
   box-sizing: border-box;
   overflow-y: scroll;
   color: #fff;
-  padding-top: 60px;
+  padding-top: 100px;
 }
 
 .bot-form {
   width: 100%;
-  max-width: 800px;
+  max-width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -35,7 +35,7 @@
   color: #fff;
   border: 1px solid #333;
   outline: none;
-  border-radius: 0;
+  border-radius: 12px;
 }
 
 .bot-form textarea {
