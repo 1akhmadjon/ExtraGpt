@@ -1,0 +1,29 @@
+
+<nav class="topbar">
+  <ul class="topbar-menu">
+    <li class="topbar-item">
+      <a href="{% url 'main' %}" class="topbar-link {% if request.path == '/playground/addbot/main/' %}active{% endif %}">
+        Main
+      </a>
+      {% if request.path == '/playground/addbot/main/' %}
+        <div class="topbar-underline"></div>
+      {% endif %}
+    </li>
+    <li class="topbar-item">
+      <a href="{% url 'tables' %}" class="topbar-link {% if request.path == '/playground/addbot/tables/' %}active{% endif %}">
+        Tables
+      </a>
+      {% if request.path == '/playground/addbot/tables/' %}
+        <div class="topbar-underline"></div>
+      {% endif %}
+    </li>
+    <li class="topbar-item">
+      <a href="{% url 'integrations' %}" class="topbar-link {% if request.path == '/playground/addbot/integrations/' %}active{% endif %}">
+        Integrations
+      </a>
+      {% if request.path == '/playground/addbot/integrations/' %}
+        <div class="topbar-underline"></div>
+      {% endif %}
+    </li>
+  </ul>
+</nav>

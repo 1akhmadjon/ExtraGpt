@@ -1,0 +1,46 @@
+
+.topbar {
+  background-color: #1a1a1a;
+  padding: 10px 20px;
+  width: 100%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  position: fixed;
+  top: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  z-index: 1000;
+}
+
+.topbar-menu {
+  list-style: none;
+  display: flex;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+}
+
+.topbar-link {
+  color: #eee;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 9px 15px;
+  border-radius: 7px; /* No border radius */
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.topbar-link:hover,
+.topbar-link:focus {
+  background-color: #2d2d2d;
+  color: white;
+  outline: none;
+}
+
+.topbar-link.active {
+  background-color: #2d2d2d;
+  color: #fff;
+  pointer-events: none;
+}

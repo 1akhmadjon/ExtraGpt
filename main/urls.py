@@ -1,5 +1,5 @@
 from django.urls import path, include
-from main.views import home_view, register_view, login_view, playground_view, dashboard_view, addbot_view, mybots_view, GoogleLoginURLView, GoogleAuthView
+from main.views import home_view, register_view, login_view, playground_view, dashboard_view, addbot_view, mybots_view, tables_view, integrations_view, main_view, GoogleLoginURLView, GoogleAuthView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -16,5 +16,8 @@ urlpatterns = [
     path('playground/', playground_view, name='playground'),
     path('playground/dashboard/', dashboard_view, name='dashboard'),
     path('playground/mybots/', mybots_view, name='my_bots'),
-    path('playground/addbot/', addbot_view, name='addbot')
+    path('playground/addbot/', addbot_view, name='addbot'),
+    path('playground/addbot/tables/', tables_view, name='tables'),
+    path('playground/addbot/main/', main_view, name='main'),
+    path('playground/addbot/integrations/', integrations_view, name='integrations')
 ]

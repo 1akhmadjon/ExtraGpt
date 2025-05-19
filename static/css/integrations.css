@@ -1,0 +1,79 @@
+
+.integrations-container {
+  width: 100%;
+  padding: 100px 40px 40px; /* top padding adjusted for fixed topbar */
+  background-color: #0f0f0f;
+  color: #eaeaea;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.integrations-content {
+  overflow-y: scroll;
+  height: 900px;
+}
+.integrations-container h2 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.subtext {
+  font-size: 16px;
+  color: #999;
+  margin-bottom: 40px;
+}
+
+.integration-options {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.integration-card {
+  background-color: #1a1a1a;
+  padding: 25px;
+  width: 100%;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.integration-card h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.integration-card p {
+  font-size: 14px;
+  color: #bbb;
+}
+
+.integration-card input {
+  background-color: #2d2d2d;
+  color: #fff;
+  border: none;
+  padding: 10px;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.integration-card input:focus {
+  outline: 2px solid #357abd;
+}
+
+.integration-card button {
+  background-color: #357abd;
+  border: none;
+  color: white;
+  padding: 10px;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.integration-card button:hover {
+  background-color: #2d2d2d;
+}

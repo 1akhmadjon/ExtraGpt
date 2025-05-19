@@ -1,5 +1,16 @@
+
+html, body {
+  height: 100%;
+  overflow: hidden; /* prevent double scrollbars */
+}
+
+body {
+  display: flex;
+  flex-direction: row;
+}
+
 .main-playground-wrap {
   flex: 1;
-  background-color: #f5f6fa;
-  overflow: auto;
+  overflow-y: auto;
+  height: 100vh;
 }

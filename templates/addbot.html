@@ -1,69 +1,16 @@
 
 {% extends "playground.html" %}
 
-{% block title %}Add New Bot{% endblock %}
-
 {% block content %}
-<div class="add-bot-page">
-  <!-- LEFT: Bot Config Form -->
-  <div class="add-bot-section">
-    <div class="add-bot-container">
-      <h1>Add New Bot</h1>
-
-      <div class="instructions">
-        <h2>📌 Instructions:</h2>
-        <ol>
-          <li>Go to <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> on Telegram</li>
-          <li>Type <code>/newbot</code> and follow the instructions</li>
-          <li>Copy the API Token it gives you</li>
-          <li>Paste it below to connect your bot to this platform</li>
-        </ol>
-      </div>
-
-      <form method="post" class="add-bot-form" id="botForm">
-        {% csrf_token %}
-
-        <label for="bot_token">Telegram Bot Token</label>
-        <input
-          type="text"
-          id="bot_token"
-          name="bot_token"
-          placeholder="Enter your Telegram Bot API token"
-          required
-        >
-
-        <label for="ai_model">Choose AI Model</label>
-        <select id="ai_model" name="ai_model" required>
-          <option value="" disabled selected>Select AI Model</option>
-          <option value="gpt-3.5">GPT-3.5</option>
-          <option value="gpt-4">GPT-4</option>
-          <option value="custom">Custom Model</option>
-        </select>
-
-        <label for="ai_instructions">AI Instructions</label>
-        <textarea
-          id="ai_instructions"
-          name="ai_instructions"
-          rows="5"
-          placeholder="Write instructions for how your bot should behave, e.g., friendly, professional, humorous..."
-        ></textarea>
-
-        <button type="submit" class="btn-submit">Add Bot</button>
-      </form>
-    </div>
+  {% include "components/topbar.html" %}
+  
+  <div class="content-with-topbar">
+    {% if component == "main" %}
+      {% include "components/newbotComponents/main.html" %}
+    {% elif component == "tables" %}
+      {% include "components/newbotComponents/tables.html" %}
+    {% elif component == "integrations" %}
+      {% include "components/newbotComponents/integrations.html" %}
+    {% endif %}
   </div>
-
-  <!-- RIGHT: AI Chat Preview -->
-  <div class="ai-chat-preview">
-    <h2>🤖 AI Chat Preview</h2>
-    <div class="chat-box" id="chatBox">
-      <div class="chat-message bot">Hi there! I'm your assistant. How can I help you today?</div>
-      <!-- Dynamic messages will go here -->
-    </div>
-    <form class="chat-input-container" id="chatForm">
-      <input type="text" id="chatInput" placeholder="Type a message..." autocomplete="off" />
-      <button type="submit" class="send-btn">Send</button>
-    </form>
-  </div>
-</div>
 {% endblock %}

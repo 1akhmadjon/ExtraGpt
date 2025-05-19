@@ -24,7 +24,12 @@ def mybots_view(request):
     return render(request, "my_bots.html")
 def dashboard_view(request):
     return render(request, "dashboard.html")
-
+def tables_view(request):
+    return render(request, "components/newbotComponents/tables.html")
+def integrations_view(request):
+    return render(request, "components/newbotComponents/integrations.html")
+def main_view(request):
+    return render(request, "components/newbotComponents/main.html")
 def login_view(request):
     return render(request,"login.html")
 def addbot_view(request):

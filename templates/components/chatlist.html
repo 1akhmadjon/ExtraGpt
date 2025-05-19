@@ -1,0 +1,30 @@
+
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/chatlist.css' %}">
+
+<div class="chatlist-wrapper">
+  
+  <!-- Bot Tabs -->
+  <div class="bot-tabs">
+    {% for bot in bots %}
+      <button class="bot-tab {% if bot.id == active_bot.id %}active{% endif %}">
+        {{ bot.name }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <!-- Chat List -->
+  <div class="chat-list">
+    {% for chat in chats %}
+      <div class="chat-item">
+        <div class="chat-title">{{ chat.title }}</div>
+        <div class="chat-snippet">{{ chat.last_message|truncatechars:50 }}</div>
+        <div class="chat-time">{{ chat.updated_at|naturaltime }}</div>
+      </div>
+    {% empty %}
+      <div class="no-chats">No conversations yet.</div>
+    {% endfor %}
+  </div>
+
+</div>

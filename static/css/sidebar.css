@@ -94,7 +94,7 @@ body {
   .main-playground-wrap {
   }
 }
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
   body {
     flex-direction: column;
   }

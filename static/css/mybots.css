@@ -6,8 +6,9 @@
   padding: 2rem;
   background-color: #121212;
   color: #e5e5e5;
-  min-height: 100vh;
   box-sizing: border-box;
+  overflow: scroll;
+  height: 100vh;
 }
 
 .top-bar {
@@ -99,7 +100,7 @@
 }
 
 /* Responsive Tweaks */
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
   .top-bar {
     flex-direction: column;
     align-items: stretch;

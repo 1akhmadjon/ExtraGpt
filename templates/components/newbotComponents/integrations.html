@@ -1,0 +1,32 @@
+
+{% extends "playground.html" %}
+
+{% block content %}
+  {% include "components/topbar.html" %}
+
+  <div class="integrations-container">
+  <div class="integrations-content">
+    
+  
+    <h2>Integrate Your Bot</h2>
+    <p class="subtext">Connect your AI bot to external platforms</p>
+
+    <div class="integration-options">
+      <div class="integration-card">
+        <h3>Telegram Bot</h3>
+        <p>Connect your AI to a Telegram Bot using BotFather’s token.</p>
+        <input type="text" placeholder="Enter Telegram Bot Token" />
+        <button>Connect Telegram</button>
+      </div>
+
+      <div class="integration-card">
+        <h3>Instagram Chat</h3>
+        <p>Enable chat automation on Instagram (requires Meta App setup).</p>
+        <input type="text" placeholder="Enter Instagram App ID" />
+        <input type="text" placeholder="Enter Instagram App Secret" />
+        <button>Connect Instagram</button>
+      </div>
+    </div>
+    </div>
+  </div>
+{% endblock %}

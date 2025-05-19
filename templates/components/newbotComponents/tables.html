@@ -1,0 +1,25 @@
+
+{% extends "playground.html" %}
+
+{% block content %}
+  {% include "components/topbar.html" %}
+
+  <div class="tables-tab-container">
+    <h2>Tables</h2>
+
+    <div class="tables-list">
+      <div class="table-item">
+        <h3>User Data</h3>
+        <p>This table stores basic information about users interacting with the bot.</p>
+      </div>
+      <div class="table-item">
+        <h3>Message Logs</h3>
+        <p>Records conversations between users and the bot.</p>
+      </div>
+      <div class="table-item">
+        <h3>Custom Variables</h3>
+        <p>Used to store and reference user-specific or session-specific values.</p>
+      </div>
+    </div>
+  </div>
+{% endblock %}

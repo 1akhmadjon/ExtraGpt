@@ -3,8 +3,8 @@
   padding: 2rem;
   color: #e5e5e5;
   background-color: #121212;
-  min-height: 100vh;
   box-sizing: border-box;
+  height: 900px;
 }
 
 .dashboard-header h1 {
