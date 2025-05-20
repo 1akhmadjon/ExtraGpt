@@ -1,23 +1,26 @@
- <div class="playground-card">
-    <div class="playground-left">
-      <h2>Choose Model</h2>
-      <select id="modelSelect" class="model-select">
-        <option value="gpt-4">GPT-4</option>
-        <option value="gpt-3.5">GPT-3.5</option>
-      </select>
 
-      <h2>AI Instructions</h2>
-      <textarea id="aiInstructions" placeholder="Write instructions for the AI (e.g., be friendly, professional, funny)..."></textarea>
-    </div>
+<div class="playground-card">
+  <div class="playground-left">
+    <h2>Choose Model</h2>
+    <select id="modelSelect" class="model-select">
+      <option value="gpt-4">GPT-4</option>
+      <option value="gpt-3.5">GPT-3.5</option>
+    </select>
 
-    <div class="playground-right">
-      <h2>Chat Playground</h2>
-      <div id="chatBox" class="chat-box">
-        <div class="chat-message bot">Hi there! I'm your assistant. How can I help you today?</div>
-      </div>
-      <form id="chatForm" class="chat-input-container">
-        <input type="text" id="chatInput" placeholder="Type a message..." autocomplete="off" required />
-        <button type="submit" class="send-btn">Send</button>
-      </form>
-    </div>
+    <h2>AI Instructions</h2>
+    <textarea id="aiInstructions" placeholder="Write instructions for the AI (e.g., be friendly, professional, funny)..."></textarea>
   </div>
+
+  <div class="playground-right">
+    <h2>Chat Playground</h2>
+    <div id="chatBox" class="chat-box">
+      <div class="chat-message bot">Hi there! I'm your assistant. How can I help you today?</div>
+    </div>
+
+    <form id="chatForm" class="chat-input-container">
+      <input type="text" id="chatInput" placeholder="Type a message..." autocomplete="off" required />
+      <button type="submit" class="send-btn">Send</button>
+    </form>
+  </div>
+</div>
+
