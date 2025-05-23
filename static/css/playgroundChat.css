@@ -4,13 +4,13 @@
   right: 0;
   bottom: 50%;
   width: 20px;
-  height: 170px;
+  height: 150px;
   background-color: #007bff;
   color: #fff;
   border: none;
   border-top-right-radius: 8px;
   border-bottom-right-radius: 8px;
-  font-size: 16px;
+  font-size: 18px;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   text-orientation: mixed;
@@ -19,9 +19,28 @@
   z-index: 1000;
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.5);
   transition: background 0.3s;
-}
-.chat-toggle-btn:hover {
+}.chat-toggle-btn:hover {
   background-color: #0056b3;
+}
+
+@media (max-width: 800px) {
+  .chat-toggle-btn {
+    bottom: 70px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #007bff;
+    border: none;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    background-image: url("data:image/svg+xml,%3Csvg fill='white' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 2H4C2.9 2 2 2.9 2 4v14l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 60%;
+    font-size: 0; /* hide text */
+  }
 }
 
 .chat-overlay {
@@ -54,6 +73,15 @@
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;
   overflow: hidden;
+}
+
+@media (max-width: 800px) {
+  .chatbox {
+    width: 100%;
+    z-index: 2001;
+    height: 100%;
+    border-radius: 0;
+  }
 }
 
 .chatbox.show {
@@ -129,19 +157,5 @@
 }
 .hidden {
   display: none;
-}
-@media (max-width: 600px) {
-  .chatbox {
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-  }
-  .chat-toggle-btn {
-    bottom: 10px;
-    right: 10px;
-    height: 60px;
-    width: 32px;
-    font-size: 12px;
-  }
 }
 

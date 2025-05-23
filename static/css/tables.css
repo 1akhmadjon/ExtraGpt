@@ -5,9 +5,17 @@
   background-color: #121212;
   color: #fff;
   padding: 30px 20px;
-  overflow-y: auto;
+  overflow-y: scroll; /* or auto */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;  /* IE and Edge */
   box-sizing: border-box;
 }
+
+/* For Chrome, Edge, Safari */
+.tables-tab-container::-webkit-scrollbar {
+  display: none;
+}
+
 
 .tables-tab-container h2 {
   font-size: 24px;

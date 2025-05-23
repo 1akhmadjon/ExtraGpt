@@ -6,8 +6,8 @@
   padding: 2rem;
   background-color: #121212;
   color: #e5e5e5;
+  overflow-x: hidden;
   box-sizing: border-box;
-  overflow: scroll;
   height: 100vh;
 }
 
