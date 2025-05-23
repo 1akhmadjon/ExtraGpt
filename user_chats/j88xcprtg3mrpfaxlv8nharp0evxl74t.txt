@@ -1,0 +1,12 @@
+[2025-05-23 16:18:03.645497+00:00] USER: dsadsa
+[2025-05-23 16:18:03.645555+00:00] AI (gpt-4): Hello! It seems like there might be a mistake in your text. How can I assist you today?
+[2025-05-23 16:18:23.464400+00:00] USER: who are you
+[2025-05-23 16:18:23.464455+00:00] AI (gpt-4): I'm a computer-based AI developed by OpenAI. I'm here to assist you with any information you need or to answer your questions to the best of my capability.
+[2025-05-23 16:18:37.731661+00:00] USER: are you doctor
+[2025-05-23 16:18:37.731738+00:00] AI (gpt-4): As an AI, I'm not a doctor. However, I can provide information and help answer questions to the best of my ability based on medical data and guidelines. But remember, any advice or information I provide should not replace professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health professionals with any medical-related questions you may have.
+[2025-05-23 16:19:28.450205+00:00] USER: hello, test
+[2025-05-23 16:19:28.450272+00:00] AI (gpt-4): Hello! It seems like you want to test my functions. How can I assist you today?
+[2025-05-23 16:26:58.460212+00:00] USER: hello, who are you
+[2025-05-23 16:26:58.460358+00:00] AI (gpt-4): Hello! I'm an artificial intelligence assistant designed to provide information and answer your questions to the best of my ability. How can I assist you today?
+[2025-05-23 16:33:40.403879+00:00] USER: helo
+[2025-05-23 16:33:40.403982+00:00] AI (gpt-4): Hello! How can I assist you today?
