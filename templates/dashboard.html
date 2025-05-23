@@ -1,13 +1,15 @@
 
 {% extends "playground.html" %}
-
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
 <div class="dashboard-container">
   <div class="dashboard-header">
     <h1>Dashboard</h1>
-    <p>Welcome back, <strong>User</strong> 👋</p>
+   
+<h2 class="user-greeting">gd</h2>
+    
+
   </div>
 
   <div class="dashboard-cards">
@@ -35,4 +37,8 @@
        <a class="addFirstBot" href="{% url 'my_bots' %}">Add a new bot</a>
   </div>
 </div>
+
+
+<!-- At the bottom of playground.html or dashboard.html -->
+
 {% endblock %}
