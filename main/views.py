@@ -1,18 +1,42 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 import requests
+import os
+import openai
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.timezone import now
+from django.utils.decorators import method_decorator
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from django.contrib.auth import get_user_model
-from rest_framework.permissions import AllowAny
+from django.contrib.auth import get_user_model, authenticate
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import User
-from rest_framework import status
 
+from .ai_functions import get_ai_response
+from .models import User, TelegramConversation, TelegramBot
+from rest_framework import status
+from dotenv import load_dotenv
+
+from .utils import build_chat_history, set_telegram_webhook, validate_telegram_bot_token
+
+load_dotenv()
+openai.api_key = os.getenv("OPENAI_API_KEY")
+
+CHAT_DIR = "user_chats"
+os.makedirs(CHAT_DIR, exist_ok=True)
+
+MAX_REQUESTS_PER_SESSION = 1000
+
+
+load_dotenv()
 
 def home_view(request):
-
+    session_key = request.session.session_key
+    if not session_key:
+        request.session.save()
+        session_key = request.session.session_key
+    print(session_key)
     return render(request,"base.html")
 
 def playground_view(request):
@@ -45,7 +69,7 @@ class GoogleLoginURLView(APIView):
             f"&redirect_uri={settings.GOOGLE_REDIRECT_URL}"
             "&scope=openid%20profile%20email&access_type=offline"
         )
-        return Response({"url": url})
+        return redirect(url)
 
 
 class GoogleAuthView(APIView):
@@ -102,3 +126,251 @@ class GoogleAuthView(APIView):
             "refresh": str(refresh),
             "access": str(refresh.access_token),
         })
+
+
+
+
+class RegisterAPIView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        username = request.data.get('username')
+        email = request.data.get('email')
+        password = request.data.get('password')
+        confirm_password = request.data.get('confirm_password')
+
+        if not username or not email or not password or not confirm_password:
+            return Response({"error": "Barcha maydonlar to‘ldirilishi shart"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if password != confirm_password:
+            return Response({"error": "Parollar mos emas"}, status=status.HTTP_400_BAD_REQUEST)
+
+        if User.objects.filter(email=email).exists():
+            return Response({"error": "Bu email bilan foydalanuvchi allaqachon mavjud"}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.objects.create(
+            name=username,
+            email=email,
+            password=make_password(password)
+        )
+
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            "message": "Ro‘yxatdan muvaffaqiyatli o‘tdingiz",
+            "refresh": str(refresh),
+            "access": str(refresh.access_token),
+        }, status=status.HTTP_201_CREATED)
+
+
+class LoginAPIView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        email = request.data.get('email')
+        password = request.data.get('password')
+
+        if not email or not password:
+            return Response({"error": "Email va parol kiritilishi kerak"}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = authenticate(request, email=email, password=password)
+
+        if user is None:
+            return Response({"error": "Email yoki parol noto‘g‘ri"}, status=status.HTTP_401_UNAUTHORIZED)
+
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            "message": "Tizimga muvaffaqiyatli kirildi",
+            "refresh": str(refresh),
+            "access": str(refresh.access_token),
+        })
+
+
+
+
+
+class AIChatAPIView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        session_key = request.session.session_key
+        if not session_key:
+            request.session.create()
+            session_key = request.session.session_key
+
+        request_count = request.session.get("request_count", 0)
+        if request_count >= MAX_REQUESTS_PER_SESSION:
+            return Response(
+                {"error": "Request limit reached (30)"}, status=status.HTTP_429_TOO_MANY_REQUESTS
+            )
+        request.session["request_count"] = request_count + 1
+
+        model = request.data.get("model")
+        prompt = request.data.get("prompt")
+        user_input = request.data.get("message")
+
+        if prompt and model:
+            request.session["model"] = model
+            request.session["prompt"] = prompt
+        else:
+            model = request.session.get("model")
+            prompt = request.session.get("prompt")
+
+        if not model or not prompt:
+            return Response({"error": "Model and prompt are required initially."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        if not user_input:
+            return Response({"error": "Message is required."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        os.makedirs(CHAT_DIR, exist_ok=True)
+        file_path = os.path.join(CHAT_DIR, f"{session_key}.txt")
+
+        # 🔄 Avvalgi xabarlarni o‘qib, messages[] ichiga qo‘shamiz
+        messages = [{"role": "system", "content": prompt}]
+        if os.path.exists(file_path):
+            with open(file_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    if "USER:" in line:
+                        content = line.split("USER:", 1)[1].strip()
+                        messages.append({"role": "user", "content": content})
+                    elif "AI" in line:
+                        content = line.split("):", 1)[1].strip()
+                        messages.append({"role": "assistant", "content": content})
+
+        # 🔚 Yangi user xabarini qo‘shamiz
+        messages.append({"role": "user", "content": user_input})
+
+        try:
+            # OpenAI'ga jo‘natish
+            response = openai.ChatCompletion.create(
+                model=model,
+                messages=messages
+            )
+            ai_reply = response.choices[0].message.content.strip()
+
+            with open(file_path, "a", encoding="utf-8") as f:
+                f.write(f"[{now()}] USER: {user_input}\n")
+                f.write(f"[{now()}] AI ({model}): {ai_reply}\n")
+
+            return Response({"reply": ai_reply})
+
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class TelegramWebhookAPIView(APIView):
+    def post(self, request, token):
+        try:
+            data = request.data
+            message = data.get('message')
+            if not message:
+                return Response({"error": "No message found"}, status=400)
+
+            chat_id = str(message['chat']['id'])
+            user_text = message.get('text', '')
+            username = message['chat'].get('username', f"User_{chat_id}")
+
+            bot = TelegramBot.objects.filter(bot_token=token).first()
+            if not bot:
+                return Response({"error": "Bot not found"}, status=404)
+
+            # Tarixni olish
+            chat_history = build_chat_history(bot, chat_id)
+
+            # Foydalanuvchi xabarini saqlash
+            TelegramConversation.objects.create(
+                chat_id=chat_id,
+                user=bot.user_id,
+                bot=bot,
+                is_user=True,
+                message_text=user_text
+            )
+
+            # AI javobi
+            ai_message, token_usage = get_ai_response(bot.bot_prompt, chat_history, user_text)
+
+            # Javobni bazaga saqlash
+            TelegramConversation.objects.create(
+                chat_id=chat_id,
+                user=bot.user_id,
+                bot=bot,
+                is_user=False,
+                message_text=ai_message,
+                token_usage=token_usage
+            )
+
+            # Telegramga yuborish
+            requests.post(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                json={"chat_id": chat_id, "text": ai_message}
+            )
+
+        except Exception as e:
+            requests.post(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                json={"chat_id": chat_id, "text": f"❌ Xatolik: {str(e)}"}
+            )
+
+        return Response({"status": "ok"})
+
+
+class AddBotAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        bot_name = request.data.get('bot_name', '').strip()
+        bot_token = request.data.get('bot_token', '').strip()
+        instructions = request.data.get('instructions', '').strip()
+
+        if not bot_name or not bot_token or not instructions:
+            return Response({
+                "detail": "All fields: bot_name, bot_token, and instructions are required."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if TelegramBot.objects.filter(bot_token=bot_token).exists():
+            return Response({"detail": "Bot with this token already exists."}, status=status.HTTP_404_NOT_FOUND)
+
+        # validate token via Telegram API
+        bot_username = validate_telegram_bot_token(bot_token)
+        if not bot_username:
+            return Response({"detail": "Invalid Bot Token."}, status=status.HTTP_400_BAD_REQUEST)
+
+        bot = TelegramBot.objects.create(
+            user_id=request.user,
+            bot_name=bot_name,
+            bot_token=bot_token,
+            bot_prompt=instructions
+        )
+
+        webhook_url = f"https://7e11-213-206-61-228.ngrok-free.app/api/telegram/webhook/{bot_token}/"
+        webhook_response = set_telegram_webhook(bot_token, webhook_url)
+
+        if not webhook_response.ok:
+            return Response({
+                "detail": "Bot saved, but webhook set failed.",
+                "hook_error": webhook_response.text
+            }, status=status.HTTP_206_PARTIAL_CONTENT)
+
+        return Response({
+            "detail": f"Bot '{bot_name}' (@{bot_username}) added and webhook set successfully!"
+        })
+
+
+class ListMyBotsAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        bots = TelegramBot.objects.filter(user_id=request.user)
+        result = [
+            {
+                "bot_name": bot.bot_name,
+                "bot_token": bot.bot_token,
+                "bot_prompt": bot.bot_prompt
+            }
+            for bot in bots
+        ]
+        return Response(result)

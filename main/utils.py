@@ -1,0 +1,29 @@
+import requests
+
+from .models import TelegramConversation
+
+def build_chat_history(bot, chat_id):
+    history = TelegramConversation.objects.filter(
+        bot=bot, chat_id=chat_id
+    ).order_by('-timestamp')[:10]
+
+    messages = []
+    for msg in reversed(history):
+        role = 'user' if msg.is_user else 'assistant'
+        messages.append({"role": role, "content": msg.message_text})
+    return messages
+
+
+
+def validate_telegram_bot_token(bot_token):
+    response = requests.get(f"https://api.telegram.org/bot{bot_token}/getMe")
+    if not response.ok or not response.json().get("ok"):
+        return None
+    return response.json()["result"]["username"]
+
+def set_telegram_webhook(bot_token, webhook_url):
+    response = requests.post(
+        f"https://api.telegram.org/bot{bot_token}/setWebhook",
+        data={'url': webhook_url}
+    )
+    return response

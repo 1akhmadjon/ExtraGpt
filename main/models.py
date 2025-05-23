@@ -30,3 +30,26 @@ class User(AbstractBaseUser):
 
     def __str__(self):
         return self.email
+
+
+class TelegramBot(models.Model):
+    user_id = models.ForeignKey(User, on_delete=models.CASCADE)
+    bot_name = models.CharField(max_length=50,blank=True,null=True)
+    bot_token = models.CharField(max_length=100,blank=True,null=True)
+    bot_prompt = models.TextField(blank=True)
+
+
+class TelegramConversation(models.Model):
+    chat_id = models.CharField(max_length=100)  # Typically a string for safety
+    user = models.ForeignKey('User', on_delete=models.CASCADE)
+    bot = models.ForeignKey('TelegramBot', on_delete=models.CASCADE)
+    is_user = models.BooleanField()  # True for user, False for bot/AI
+    message_text = models.TextField()
+    token_usage = models.IntegerField(default=0)
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        who = "User" if self.is_user else "Bot"
+        return f"{who} [{self.chat_id}]: {self.message_text[:40]}"
+
+
