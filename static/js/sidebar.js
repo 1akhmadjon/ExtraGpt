@@ -1,19 +1,26 @@
-
-
 document.addEventListener("DOMContentLoaded", function () {
   const sidebar = document.getElementById("sidebar");
-  const minimizeBtn = document.getElementById("minimizeSidebar");
-  const maximizeBtn = document.getElementById("maximizeSidebar");
+  const toggleBtn = document.getElementById("toggleSidebar");
+  const icon = toggleBtn.querySelector("i");
 
-  minimizeBtn.addEventListener("click", () => {
+  // Toggle sidebar manually
+  toggleBtn.addEventListener("click", () => {
+    sidebar.classList.toggle("minimized");
+
+    // Toggle icon
+    if (sidebar.classList.contains("minimized")) {
+      icon.classList.remove("fa-angle-double-left");
+      icon.classList.add("fa-angle-double-right");
+    } else {
+      icon.classList.remove("fa-angle-double-right");
+      icon.classList.add("fa-angle-double-left");
+    }
+  });
+
+  // Auto-minimize on specific page
+  if (window.location.pathname === "/playground/conversations/") {
     sidebar.classList.add("minimized");
-    minimizeBtn.style.display = "none";
-    maximizeBtn.style.display = "inline-block";
-  });
-
-  maximizeBtn.addEventListener("click", () => {
-    sidebar.classList.remove("minimized");
-    maximizeBtn.style.display = "none";
-    minimizeBtn.style.display = "inline-block";
-  });
+    icon.classList.remove("fa-angle-double-left");
+    icon.classList.add("fa-angle-double-right");
+  }
 });

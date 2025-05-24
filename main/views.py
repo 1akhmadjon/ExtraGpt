@@ -46,6 +46,8 @@ def register_view(request):
     return render(request,"register.html")
 def mybots_view(request):
     return render(request, "my_bots.html")
+def conversations_view(request):
+    return render(request, "conversations.html")
 def dashboard_view(request):
     return render(request, "dashboard.html")
 def tables_view(request):
@@ -346,7 +348,7 @@ class AddBotAPIView(APIView):
             bot_prompt=instructions
         )
 
-        webhook_url = f"https://7e11-213-206-61-228.ngrok-free.app/api/telegram/webhook/{bot_token}/"
+        webhook_url = f"https://02c6-213-230-92-117.ngrok-free.app/api/telegram/webhook/{bot_token}/"
         webhook_response = set_telegram_webhook(bot_token, webhook_url)
 
         if not webhook_response.ok:

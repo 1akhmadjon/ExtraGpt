@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from datetime import timedelta
 
 load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -145,3 +146,11 @@ AUTH_USER_MODEL = 'main.User'
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET_KEY = os.getenv("GOOGLE_CLIENT_SECRET_KEY")
 GOOGLE_REDIRECT_URL = os.getenv("GOOGLE_REDIRECT_URL")
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),  # Access token muddati 1 soat
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),  # Refresh token muddati 30 kun
+    'ROTATE_REFRESH_TOKENS': False,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}

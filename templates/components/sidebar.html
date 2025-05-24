@@ -1,4 +1,3 @@
-
 {% load static %}
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-header">
@@ -19,6 +18,12 @@
       <a href="{% url 'my_bots' %}" class="{% if request.path == '/playground/mybots/' %}active{% endif %}">
         <i class="fas fa-robot"></i>
         <span class="menu-text">My Bots</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'conversations' %}" class="{% if request.path == '/playground/conversations/' %}active{% endif %}">
+        <i class="fas fa-comments"></i>
+        <span class="menu-text">Conversations</span>
       </a>
     </li>
   </ul>

@@ -1,4 +1,3 @@
-
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.querySelector('.ud-login-form');
 
@@ -18,21 +17,16 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ email, password }),
       });
 
-      const text = await response.text();
-      
-      console.log('Raw response:', text);
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (err) {
-        console.error('Invalid JSON:', text);
-        alert('Server returned an invalid response.');
-        return;
-      }
+      const data = await response.json();
+
 
       if (response.ok) {
+        if (!data.access) {
+          alert('Access token not found in response.');
+          return;
+        }
 
-        localStorage.setItem('token', data.token); // Save token here
+        localStorage.setItem('token', data.access);  // ✅ TO'G'RILANGAN QATOR
         alert('Login successful!');
         window.location.href = '/playground/dashboard/';
       } else {

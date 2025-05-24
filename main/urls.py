@@ -4,6 +4,7 @@ from main.views import (
     home_view, register_view, login_view,
     playground_view, dashboard_view, addbot_view,
     mybots_view, tables_view, integrations_view, main_view,
+    conversations_view,
 
     # Auth va Google OAuth
     GoogleLoginURLView, GoogleAuthView,
@@ -39,6 +40,7 @@ urlpatterns = [
     path('playground/dashboard/', dashboard_view, name='dashboard'),
     path('playground/mybots/', mybots_view, name='my_bots'),
     path('playground/addbot/', addbot_view, name='addbot'),
+    path('playground/conversations/', conversations_view, name='conversations'),
     path('playground/addbot/tables/', tables_view, name='tables'),
     path('playground/addbot/main/', main_view, name='main'),
     path('playground/addbot/integrations/', integrations_view, name='integrations'),
