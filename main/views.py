@@ -374,3 +374,48 @@ class ListMyBotsAPIView(APIView):
             for bot in bots
         ]
         return Response(result)
+
+
+class ConversationsAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        # 1. User ga tegishli botlar
+        bots = TelegramBot.objects.filter(user_id=user)
+
+        result = []
+
+        for bot in bots:
+            # Bu botga tegishli conversationlar
+            # DISTINCT chat_id larni olish
+            chat_ids = TelegramConversation.objects.filter(bot=bot).values_list('chat_id', flat=True).distinct()
+
+            bot_data = {
+                "bot_name": bot.bot_name,
+                "bot_token": bot.bot_token,
+                "bot_prompt": bot.bot_prompt,
+                "chats": []
+            }
+
+            # Har bir chat uchun conversationlarni olish
+            for chat_id in chat_ids:
+                conversations = TelegramConversation.objects.filter(bot=bot, chat_id=chat_id).order_by('timestamp')
+
+                messages = []
+                for conv in conversations:
+                    messages.append({
+                        "sender": "user" if conv.is_user else "ai",
+                        "message_text": conv.message_text,
+                        "timestamp": conv.timestamp.isoformat(),
+                    })
+
+                bot_data["chats"].append({
+                    "chat_id": chat_id,
+                    "messages": messages
+                })
+
+            result.append(bot_data)
+
+        return Response(result)

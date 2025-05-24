@@ -10,7 +10,7 @@ from main.views import (
     RegisterAPIView, LoginAPIView,
 
     # Botlar va Chat API
-    AIChatAPIView, AddBotAPIView, ListMyBotsAPIView, TelegramWebhookAPIView
+    AIChatAPIView, AddBotAPIView, ListMyBotsAPIView, TelegramWebhookAPIView, ConversationsAPIView
 )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -55,4 +55,5 @@ urlpatterns = [
     path('api/add-bot/', AddBotAPIView.as_view(), name='add-bot'),
     path('api/my-bots/', ListMyBotsAPIView.as_view(), name='my-bots'),
     path('api/telegram/webhook/<str:token>/', TelegramWebhookAPIView.as_view(), name='telegram_webhook_api'),
+    path('api/user/bots/chats/', ConversationsAPIView.as_view(), name='user_bots_chats_api'),
 ]
