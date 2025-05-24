@@ -367,6 +367,7 @@ class ListMyBotsAPIView(APIView):
         bots = TelegramBot.objects.filter(user_id=request.user)
         result = [
             {
+                "bot_id": bot.id,
                 "bot_name": bot.bot_name,
                 "bot_token": bot.bot_token,
                 "bot_prompt": bot.bot_prompt
@@ -419,3 +420,46 @@ class ConversationsAPIView(APIView):
             result.append(bot_data)
 
         return Response(result)
+
+
+
+class UpdateBotAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, bot_id):
+        try:
+            bot = TelegramBot.objects.get(id=bot_id, user_id_id=request.user)
+        except TelegramBot.DoesNotExist:
+            return Response({"error": "Bot topilmadi"}, status=status.HTTP_404_NOT_FOUND)
+
+        # Faqat kelgan maydonlarni yangilaymiz
+        updated = False
+        if 'bot_name' in request.data:
+            bot.bot_name = request.data['bot_name']
+            updated = True
+        if 'bot_prompt' in request.data:
+            bot.bot_prompt = request.data['bot_prompt']
+            updated = True
+        if 'bot_token' in request.data:
+            bot.bot_token = request.data['bot_token']
+            updated = True
+
+        if not updated:
+            return Response({"error": "Yangilash uchun hech qanday maydon berilmadi"}, status=status.HTTP_400_BAD_REQUEST)
+
+        bot.save()
+        return Response({"message": "Bot ma'lumotlari yangilandi"})
+
+
+
+class DeleteBotAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, bot_id):
+        try:
+            bot = TelegramBot.objects.get(id=bot_id, user_id_id=request.user)
+        except TelegramBot.DoesNotExist:
+            return Response({"error": "Bot topilmadi"}, status=404)
+
+        bot.delete()
+        return Response({"message": "Bot muvaffaqiyatli o‘chirildi"})
