@@ -36,14 +36,15 @@ urlpatterns = [
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # 🎮 Playground sahifalari (frontend HTML sahifalar)
-    path('playground/', playground_view, name='playground'),
-    path('playground/dashboard/', dashboard_view, name='dashboard'),
-    path('playground/mybots/', mybots_view, name='my_bots'),
-    path('playground/addbot/', addbot_view, name='addbot'),
-    path('playground/conversations/', conversations_view, name='conversations'),
-    path('playground/addbot/tables/', tables_view, name='tables'),
-    path('playground/addbot/main/', main_view, name='main'),
-    path('playground/addbot/integrations/', integrations_view, name='integrations'),
+  
+# 🎮 Simpler URLs for dashboard and other pages
+path('dashboard/', dashboard_view, name='dashboard'),
+path('mybots/', mybots_view, name='my_bots'),
+path('addbot/', addbot_view, name='addbot'),
+path('conversations/', conversations_view, name='conversations'),
+path('addbot/tables/', tables_view, name='tables'),
+path('addbot/main/', main_view, name='main'),
+path('addbot/integrations/', integrations_view, name='integrations'),
 
     # 📲 API endpoints
 

@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         localStorage.setItem('token', data.access);  // ✅ TO'G'RILANGAN QATOR
         alert('Login successful!');
-        window.location.href = '/playground/dashboard/';
+        window.location.href = '/dashboard/';
       } else {
         alert(data.detail || 'Invalid credentials');
       }
