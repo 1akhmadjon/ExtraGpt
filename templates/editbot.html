@@ -1,6 +1,8 @@
 {% extends "playground.html" %}
 {% load static %}
 {% block content %}
+
+{% include 'components/playgroundChat.html' %}
 <nav>
   <button onclick="navigate('main')">Main</button>
   <button onclick="navigate('tables')">Tables</button>
@@ -81,6 +83,5 @@
     </div>
   </div>
 </div>
-
 
 {% endblock %}

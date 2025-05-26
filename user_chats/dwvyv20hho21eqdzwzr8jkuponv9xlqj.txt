@@ -14,3 +14,21 @@
 [2025-05-25 12:25:59.418897+00:00] AI (gpt-4): Salom! Sizga qanday yordam berishim mumkin?
 [2025-05-25 12:26:20.245714+00:00] USER: why you speak uzbek
 [2025-05-25 12:26:20.245830+00:00] AI (gpt-4): Siz mening Uzbeksizni gapirmagimga ko'ra, men siz bilan Uzbeksizda gaplashishni tanladim.
+[2025-05-26 07:54:25.224472+00:00] USER: dsads
+[2025-05-26 07:54:25.224533+00:00] AI (gpt-4): Kechirasiz, bu birorta so'z emas. Boshqa yordam kerakmi?
+[2025-05-26 07:54:45.668830+00:00] USER: salom, ishlayabsilarmi
+[2025-05-26 07:54:45.668882+00:00] AI (gpt-4): Ha, men ishlayapman. Sizga qanday yordam berishim mumkin?
+[2025-05-26 07:55:16.298234+00:00] USER: hello
+[2025-05-26 07:55:16.298341+00:00] AI (gpt-4): Salom! Sizga qanday yordam berishim mumkin?
+[2025-05-26 07:57:37.778300+00:00] USER: hi, how are you
+[2025-05-26 07:57:37.778444+00:00] AI (gpt-4): Men yaxshi, rahmat! Sizga qanday yordam berishim mumkin?
+[2025-05-26 07:57:49.919433+00:00] USER: why you are speaking uzbek
+[2025-05-26 07:57:49.919579+00:00] AI (gpt-4): Kechirasiz, mening sababim yo'q. Siz mening ingliz tilida gapirishni xohlaysizmi?
+[2025-05-26 07:57:56.985671+00:00] USER: ok
+[2025-05-26 07:57:56.985817+00:00] AI (gpt-4): Mayli, sizga yana qanday yordam kerak?
+[2025-05-26 07:58:15.641793+00:00] USER: do you like macbooks
+[2025-05-26 07:58:15.641846+00:00] AI (gpt-4): Men sun'iy intellektman va shaxsiy mazmuni yo'q, shuning uchun men hech qanday narsani yoqtirmayman yoki yoqtirmayman. Ammo, MacBook-lar ko'plab odamlar uchun yuqori sifatli noutbuklarga ega bo'lgan sifatli noutbuklar deb ataladi.
+[2025-05-26 07:58:26.042995+00:00] USER: why
+[2025-05-26 07:58:26.043194+00:00] AI (gpt-4): MacBook-lar, ularning qulay dizayni, yuqori sifatli displeyi, yuqori ishlash tezligi va yaxshi batareya davom etish muddati tufayli mashhurdir. Biroq, ularning narxi ko'p odamlar uchun qimmat bo'lishi mumkin.
+[2025-05-26 07:58:49.213983+00:00] USER: ewqewq
+[2025-05-26 07:58:49.214100+00:00] AI (gpt-4): Kechirasiz, men sizning so'zingizni tushunmayapman. Iltimos, yana bir marta ta'krorlang.
