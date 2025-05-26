@@ -148,7 +148,7 @@ GOOGLE_CLIENT_SECRET_KEY = os.getenv("GOOGLE_CLIENT_SECRET_KEY")
 GOOGLE_REDIRECT_URL = os.getenv("GOOGLE_REDIRECT_URL")
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),  # Access token muddati 1 soat
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=24),  # Access token muddati 1 soat
     'REFRESH_TOKEN_LIFETIME': timedelta(days=30),  # Refresh token muddati 30 kun
     'ROTATE_REFRESH_TOKENS': False,
     'BLACKLIST_AFTER_ROTATION': True,

@@ -61,6 +61,10 @@ def login_view(request):
 def addbot_view(request):
     return render(request, "addbot.html")
 
+def editbot_view(request, bot_id):
+    return render(request, "editbot.html", {'bot_id': bot_id})
+
+
 class GoogleLoginURLView(APIView):
     permission_classes = [AllowAny]
 

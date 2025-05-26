@@ -1,5 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+
+  if (!window.location.pathname.endsWith("/addbot/")) return;
   const form = document.getElementById("bot-form");
   const responseMessage = document.getElementById("response-message");
 

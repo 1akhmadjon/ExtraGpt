@@ -4,7 +4,7 @@ from main.views import (
     home_view, register_view, login_view,
     playground_view, dashboard_view, addbot_view,
     mybots_view, tables_view, integrations_view, main_view,
-    conversations_view,
+    conversations_view, editbot_view,
 
     # Auth va Google OAuth
     GoogleLoginURLView, GoogleAuthView,
@@ -37,14 +37,15 @@ urlpatterns = [
 
     # 🎮 Playground sahifalari (frontend HTML sahifalar)
   
-# 🎮 Simpler URLs for dashboard and other pages
-path('dashboard/', dashboard_view, name='dashboard'),
-path('mybots/', mybots_view, name='my_bots'),
-path('addbot/', addbot_view, name='addbot'),
-path('conversations/', conversations_view, name='conversations'),
-path('addbot/tables/', tables_view, name='tables'),
-path('addbot/main/', main_view, name='main'),
-path('addbot/integrations/', integrations_view, name='integrations'),
+    # 🎮 Simpler URLs for dashboard and other pages
+    path('dashboard/', dashboard_view, name='dashboard'),
+    path('mybots/', mybots_view, name='my_bots'),
+    path('addbot/', addbot_view, name='addbot'),
+    path('conversations/', conversations_view, name='conversations'),
+    path('addbot/tables/', tables_view, name='tables'),
+    path('addbot/main/', main_view, name='main'),
+    path('addbot/integrations/', integrations_view, name='integrations'),
+    path('editbot/<int:bot_id>/', editbot_view, name='editbot'),
 
     # 📲 API endpoints
 

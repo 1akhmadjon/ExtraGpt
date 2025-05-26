@@ -7,4 +7,3 @@ function navigate(sectionId) {
   if (targetSection) {
     targetSection.classList.add('active');
   }
-}

@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="{% static 'css/conversations.css' %}" >
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
 </head>
+
+{% block extra_scripts %}{% endblock %}
 <body>
 
   {% include "components/sidebar.html" %}
@@ -35,6 +37,8 @@
   <script src="{% static 'js/mybots.js' %}"></script>
   <script src="{% static 'js/conversations.js' %}"></script>
   <script src="{% static 'js/addbot.js' %}"></script>
+  <script src="{% static 'js/editbot.js' %}"></script>
+
 
 </body>
 </html>
