@@ -37,6 +37,7 @@ class TelegramBot(models.Model):
     bot_name = models.CharField(max_length=50,blank=True,null=True)
     bot_token = models.CharField(max_length=100,blank=True,null=True)
     bot_prompt = models.TextField(blank=True)
+    response_delay_seconds = models.PositiveIntegerField(default=0)
 
 
 class TelegramConversation(models.Model):

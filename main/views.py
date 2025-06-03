@@ -306,6 +306,8 @@ class TelegramWebhookAPIView(APIView):
             # 🤖 AI javobi
             ai_message, _ = get_ai_response(bot.bot_prompt, chat_history, user_text)
 
+            delay_seconds = bot.response_delay_seconds or 0
+            sleep(delay_seconds)
             # 🔢 Token usage +1
             last_entry = TelegramConversation.objects.filter(
                 bot=bot, chat_id=chat_id, is_user=False
@@ -348,6 +350,7 @@ class AddBotAPIView(APIView):
         bot_name = request.data.get('bot_name', '').strip()
         bot_token = request.data.get('bot_token', '').strip()
         instructions = request.data.get('instructions', '').strip()
+        delay = request.data.get('response_delay_seconds', 0)  # ✅ Frontdan keladi
 
         if not bot_name or not bot_token or not instructions:
             return Response({
@@ -357,7 +360,6 @@ class AddBotAPIView(APIView):
         if TelegramBot.objects.filter(bot_token=bot_token).exists():
             return Response({"detail": "Bot with this token already exists."}, status=status.HTTP_404_NOT_FOUND)
 
-        # validate token via Telegram API
         bot_username = validate_telegram_bot_token(bot_token)
         if not bot_username:
             return Response({"detail": "Invalid Bot Token."}, status=status.HTTP_400_BAD_REQUEST)
@@ -366,7 +368,8 @@ class AddBotAPIView(APIView):
             user_id=request.user,
             bot_name=bot_name,
             bot_token=bot_token,
-            bot_prompt=instructions
+            bot_prompt=instructions,
+            response_delay_seconds=int(delay)  # ✅ Bazaga saqlayapmiz
         )
 
         webhook_url = f"https://4262-90-156-167-230.ngrok-free.app/api/telegram/webhook/{bot_token}/"
@@ -383,6 +386,7 @@ class AddBotAPIView(APIView):
         })
 
 
+# ListMyBotsAPIView
 class ListMyBotsAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -393,7 +397,8 @@ class ListMyBotsAPIView(APIView):
                 "bot_id": bot.id,
                 "bot_name": bot.bot_name,
                 "bot_token": bot.bot_token,
-                "bot_prompt": bot.bot_prompt
+                "bot_prompt": bot.bot_prompt,
+                "response_delay_seconds": bot.response_delay_seconds  # ✅ qo‘shildi
             }
             for bot in bots
         ]
@@ -471,13 +476,20 @@ class UpdateBotAPIView(APIView):
                                 status=status.HTTP_400_BAD_REQUEST)
             bot.bot_token = new_token
             updated = True
+        if 'response_delay_seconds' in request.data:
+            try:
+                bot.response_delay_seconds = int(request.data['response_delay_seconds'])
+                updated = True
+            except (ValueError, TypeError):
+                return Response({"error": "response_delay_seconds butun son bo'lishi kerak"},
+                                status=status.HTTP_400_BAD_REQUEST)
 
         if not updated:
-            return Response({"error": "Yangilash uchun hech qanday maydon berilmadi"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "Yangilash uchun hech qanday maydon berilmadi"},
+                            status=status.HTTP_400_BAD_REQUEST)
 
         bot.save()
         return Response({"message": "Bot ma'lumotlari yangilandi"})
-
 
 
 class DeleteBotAPIView(APIView):
