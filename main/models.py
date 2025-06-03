@@ -41,6 +41,8 @@ class TelegramBot(models.Model):
 
 class TelegramConversation(models.Model):
     chat_id = models.CharField(max_length=100)  # Typically a string for safety
+    username = models.CharField(max_length=150, null=True, blank=True)  # Telegram @username
+    first_name = models.CharField(max_length=150, null=True, blank=True)
     user = models.ForeignKey('User', on_delete=models.CASCADE)
     bot = models.ForeignKey('TelegramBot', on_delete=models.CASCADE)
     is_user = models.BooleanField()  # True for user, False for bot/AI

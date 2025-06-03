@@ -1,3 +1,5 @@
+from time import sleep
+
 from django.shortcuts import render, redirect
 import requests
 import os
@@ -13,7 +15,7 @@ from django.contrib.auth import get_user_model, authenticate
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .ai_functions import get_ai_response
+from .ai_functions import get_ai_response, chat_with_gpt, chat_with_deepseek, chat_with_gemini
 from .models import User, TelegramConversation, TelegramBot
 from rest_framework import status
 from dotenv import load_dotenv
@@ -205,9 +207,7 @@ class AIChatAPIView(APIView):
 
         request_count = request.session.get("request_count", 0)
         if request_count >= MAX_REQUESTS_PER_SESSION:
-            return Response(
-                {"error": "Request limit reached (30)"}, status=status.HTTP_429_TOO_MANY_REQUESTS
-            )
+            return Response({"error": "Request limit reached (30)"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         request.session["request_count"] = request_count + 1
 
         model = request.data.get("model")
@@ -222,17 +222,14 @@ class AIChatAPIView(APIView):
             prompt = request.session.get("prompt")
 
         if not model or not prompt:
-            return Response({"error": "Model and prompt are required initially."},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "Model and prompt are required initially."}, status=status.HTTP_400_BAD_REQUEST)
 
         if not user_input:
-            return Response({"error": "Message is required."},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "Message is required."}, status=status.HTTP_400_BAD_REQUEST)
 
         os.makedirs(CHAT_DIR, exist_ok=True)
         file_path = os.path.join(CHAT_DIR, f"{session_key}.txt")
 
-        # 🔄 Avvalgi xabarlarni o‘qib, messages[] ichiga qo‘shamiz
         messages = [{"role": "system", "content": prompt}]
         if os.path.exists(file_path):
             with open(file_path, "r", encoding="utf-8") as f:
@@ -241,19 +238,25 @@ class AIChatAPIView(APIView):
                         content = line.split("USER:", 1)[1].strip()
                         messages.append({"role": "user", "content": content})
                     elif "AI" in line:
-                        content = line.split("):", 1)[1].strip()
-                        messages.append({"role": "assistant", "content": content})
+                        parts = line.split("):", 1)
+                        if len(parts) > 1:
+                            content = parts[1].strip()
+                            messages.append({"role": "assistant", "content": content})
+                        else:
+                            # Agar kutilgan formatda bo'lmasa, qatorni o'tkazib yuborish yoki logga yozish mumkin
+                            print(f"Qatorni tahlil qilib bo'lmadi: {line}")
 
-        # 🔚 Yangi user xabarini qo‘shamiz
         messages.append({"role": "user", "content": user_input})
 
         try:
-            # OpenAI'ga jo‘natish
-            response = openai.ChatCompletion.create(
-                model=model,
-                messages=messages
-            )
-            ai_reply = response.choices[0].message.content.strip()
+            if model.startswith("gpt-"):
+                ai_reply = chat_with_gpt(prompt, messages)
+            elif model.lower() == "deepseek":
+                ai_reply = chat_with_deepseek(prompt, messages)
+            elif model.lower() == "gemini-pro":
+                ai_reply = chat_with_gemini(prompt, messages)
+            else:
+                return Response({"error": "Unknown model selected."}, status=status.HTTP_400_BAD_REQUEST)
 
             with open(file_path, "a", encoding="utf-8") as f:
                 f.write(f"[{now()}] USER: {user_input}\n")
@@ -263,7 +266,6 @@ class AIChatAPIView(APIView):
 
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
 
 
 
@@ -278,38 +280,52 @@ class TelegramWebhookAPIView(APIView):
 
             chat_id = str(message['chat']['id'])
             user_text = message.get('text', '')
-            username = message['chat'].get('username', f"User_{chat_id}")
+
+            # ✅ Foydalanuvchi ma'lumotlari
+            username = message['chat'].get('username') or None
+            first_name = message['chat'].get('first_name') or None
 
             bot = TelegramBot.objects.filter(bot_token=token).first()
             if not bot:
                 return Response({"error": "Bot not found"}, status=404)
 
-            # Tarixni olish
+            # 🧠 Tarixni olish
             chat_history = build_chat_history(bot, chat_id)
 
-            # Foydalanuvchi xabarini saqlash
+            # 📥 Foydalanuvchi xabarini saqlash
             TelegramConversation.objects.create(
                 chat_id=chat_id,
                 user=bot.user_id,
                 bot=bot,
                 is_user=True,
-                message_text=user_text
+                message_text=user_text,
+                username=username,
+                first_name=first_name
             )
 
-            # AI javobi
-            ai_message, token_usage = get_ai_response(bot.bot_prompt, chat_history, user_text)
+            # 🤖 AI javobi
+            ai_message, _ = get_ai_response(bot.bot_prompt, chat_history, user_text)
 
-            # Javobni bazaga saqlash
+            # 🔢 Token usage +1
+            last_entry = TelegramConversation.objects.filter(
+                bot=bot, chat_id=chat_id, is_user=False
+            ).order_by('-id').first()
+            previous_token_usage = last_entry.token_usage if last_entry else 0
+            new_token_usage = previous_token_usage + 1
+
+            # 📤 AI javobini bazaga saqlash
             TelegramConversation.objects.create(
                 chat_id=chat_id,
                 user=bot.user_id,
                 bot=bot,
                 is_user=False,
                 message_text=ai_message,
-                token_usage=token_usage
+                token_usage=new_token_usage,
+                username=username,
+                first_name=first_name
             )
 
-            # Telegramga yuborish
+            # ✉️ Telegramga javob yuborish
             requests.post(
                 f"https://api.telegram.org/bot{token}/sendMessage",
                 json={"chat_id": chat_id, "text": ai_message}
@@ -322,6 +338,7 @@ class TelegramWebhookAPIView(APIView):
             )
 
         return Response({"status": "ok"})
+
 
 
 class AddBotAPIView(APIView):
@@ -352,7 +369,7 @@ class AddBotAPIView(APIView):
             bot_prompt=instructions
         )
 
-        webhook_url = f"https://8bc2-213-230-92-117.ngrok-free.app/api/telegram/webhook/{bot_token}/"
+        webhook_url = f"https://4262-90-156-167-230.ngrok-free.app/api/telegram/webhook/{bot_token}/"
         webhook_response = set_telegram_webhook(bot_token, webhook_url)
 
         if not webhook_response.ok:
@@ -389,14 +406,10 @@ class ConversationsAPIView(APIView):
     def get(self, request):
         user = request.user
 
-        # 1. User ga tegishli botlar
         bots = TelegramBot.objects.filter(user_id=user)
-
         result = []
 
         for bot in bots:
-            # Bu botga tegishli conversationlar
-            # DISTINCT chat_id larni olish
             chat_ids = TelegramConversation.objects.filter(bot=bot).values_list('chat_id', flat=True).distinct()
 
             bot_data = {
@@ -406,7 +419,6 @@ class ConversationsAPIView(APIView):
                 "chats": []
             }
 
-            # Har bir chat uchun conversationlarni olish
             for chat_id in chat_ids:
                 conversations = TelegramConversation.objects.filter(bot=bot, chat_id=chat_id).order_by('timestamp')
 
@@ -418,14 +430,20 @@ class ConversationsAPIView(APIView):
                         "timestamp": conv.timestamp.isoformat(),
                     })
 
+                # Foydalanuvchi haqidagi oxirgi ma'lumot
+                last_user_msg = conversations.filter(is_user=True).order_by('-timestamp').first()
+
                 bot_data["chats"].append({
                     "chat_id": chat_id,
+                    "username": last_user_msg.username if last_user_msg else None,
+                    "first_name": last_user_msg.first_name if last_user_msg else None,
                     "messages": messages
                 })
 
             result.append(bot_data)
 
         return Response(result)
+
 
 
 
@@ -447,7 +465,11 @@ class UpdateBotAPIView(APIView):
             bot.bot_prompt = request.data['bot_prompt']
             updated = True
         if 'bot_token' in request.data:
-            bot.bot_token = request.data['bot_token']
+            new_token = request.data['bot_token']
+            if TelegramBot.objects.filter(bot_token=new_token).exclude(id=bot.id).exists():
+                return Response({"error": "Bu token boshqa botga allaqachon biriktirilgan"},
+                                status=status.HTTP_400_BAD_REQUEST)
+            bot.bot_token = new_token
             updated = True
 
         if not updated:
