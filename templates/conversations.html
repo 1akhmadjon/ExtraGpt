@@ -2,7 +2,6 @@
 {% load static %}
 
 {% block head %}
-  <!-- Connect your CSS file here -->
   <link rel="stylesheet" href="{% static 'css/chat.css' %}">
 {% endblock %}
 
@@ -14,6 +13,7 @@
     </div>
 
     <div class="chat-main">
+      <div id="userHeader" class="chat-user-header"></div>
       <div id="chatMessages" class="chat-messages">
         <p>Select a chat to view messages</p>
       </div>
@@ -22,6 +22,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <!-- Connect your JavaScript file here -->
   <script src="{% static 'js/conversations.js' %}"></script>
 {% endblock %}

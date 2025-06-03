@@ -372,7 +372,7 @@ class AddBotAPIView(APIView):
             response_delay_seconds=int(delay)  # ✅ Bazaga saqlayapmiz
         )
 
-        webhook_url = f"https://4262-90-156-167-230.ngrok-free.app/api/telegram/webhook/{bot_token}/"
+        webhook_url = f"https://d942-213-230-92-19.ngrok-free.app/api/telegram/webhook/{bot_token}/"
         webhook_response = set_telegram_webhook(bot_token, webhook_url)
 
         if not webhook_response.ok:
