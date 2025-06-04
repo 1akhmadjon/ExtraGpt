@@ -1,4 +1,6 @@
 from django.urls import path
+
+from main.admin import UserListForAdminAPIView, UpdateUserByAdminAPIView, UserBotsAPIView, UpdateBotByAdminAPIView
 from main.views import (
     # HTML sahifalar (template views)
     home_view, register_view, login_view,
@@ -22,6 +24,12 @@ from rest_framework_simplejwt.views import (
 urlpatterns = [
     # 🏠 Bosh sahifa
     path('', home_view, name='home'),
+
+    # ADMIN Apilari
+    path('admin/users/', UserListForAdminAPIView.as_view()),
+    path('admin/users/<int:user_id>/update/', UpdateUserByAdminAPIView.as_view()),
+    path('admin/users/<int:user_id>/bots/', UserBotsAPIView.as_view()),
+    path('admin/bots/<int:bot_id>/update/', UpdateBotByAdminAPIView.as_view()),
 
     # 👤 Foydalanuvchi ro'yxatdan o'tish / login
     path('register/', register_view, name='register'),

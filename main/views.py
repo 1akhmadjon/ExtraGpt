@@ -156,10 +156,13 @@ class RegisterAPIView(APIView):
         if User.objects.filter(email=email).exists():
             return Response({"error": "Bu email bilan foydalanuvchi allaqachon mavjud"}, status=status.HTTP_400_BAD_REQUEST)
 
+        is_first_user = User.objects.count() == 0
+
         user = User.objects.create(
             name=username,
             email=email,
-            password=make_password(password)
+            password=make_password(password),
+            is_admin=is_first_user
         )
 
         refresh = RefreshToken.for_user(user)
@@ -186,10 +189,14 @@ class LoginAPIView(APIView):
             return Response({"error": "Email yoki parol noto‘g‘ri"}, status=status.HTTP_401_UNAUTHORIZED)
 
         refresh = RefreshToken.for_user(user)
+        # ⬇️ Custom claim qo‘shamiz
+        refresh['is_admin'] = user.is_admin
+
         return Response({
             "message": "Tizimga muvaffaqiyatli kirildi",
             "refresh": str(refresh),
             "access": str(refresh.access_token),
+            "is_admin": user.is_admin  # ⬅️ Frontend uchun qulaylik
         })
 
 
@@ -273,6 +280,15 @@ class AIChatAPIView(APIView):
 class TelegramWebhookAPIView(APIView):
     def post(self, request, token):
         try:
+            bot = TelegramBot.objects.filter(bot_token=token).first()
+            if not bot:
+                return Response({"error": "Bot not found"}, status=404)
+
+            # Bot pauzada bo‘lsa hech nima qilmaymiz
+            if bot.is_paused:
+                return Response({"status": "bot is paused, no response sent"}, status=200)
+
+
             data = request.data
             message = data.get('message')
             if not message:
@@ -398,7 +414,8 @@ class ListMyBotsAPIView(APIView):
                 "bot_name": bot.bot_name,
                 "bot_token": bot.bot_token,
                 "bot_prompt": bot.bot_prompt,
-                "response_delay_seconds": bot.response_delay_seconds  # ✅ qo‘shildi
+                "response_delay_seconds": bot.response_delay_seconds,
+                "is_paused": bot.is_paused  # yangi maydon qo'shildi
             }
             for bot in bots
         ]
@@ -457,36 +474,68 @@ class UpdateBotAPIView(APIView):
 
     def patch(self, request, bot_id):
         try:
-            bot = TelegramBot.objects.get(id=bot_id, user_id_id=request.user)
+            bot = TelegramBot.objects.get(id=bot_id, user_id=request.user)
         except TelegramBot.DoesNotExist:
             return Response({"error": "Bot topilmadi"}, status=status.HTTP_404_NOT_FOUND)
 
-        # Faqat kelgan maydonlarni yangilaymiz
         updated = False
+
         if 'bot_name' in request.data:
             bot.bot_name = request.data['bot_name']
             updated = True
+
         if 'bot_prompt' in request.data:
             bot.bot_prompt = request.data['bot_prompt']
             updated = True
+
         if 'bot_token' in request.data:
             new_token = request.data['bot_token']
             if TelegramBot.objects.filter(bot_token=new_token).exclude(id=bot.id).exists():
-                return Response({"error": "Bu token boshqa botga allaqachon biriktirilgan"},
-                                status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"error": "Bu token boshqa botga allaqachon biriktirilgan"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
             bot.bot_token = new_token
             updated = True
+
         if 'response_delay_seconds' in request.data:
             try:
                 bot.response_delay_seconds = int(request.data['response_delay_seconds'])
                 updated = True
             except (ValueError, TypeError):
-                return Response({"error": "response_delay_seconds butun son bo'lishi kerak"},
-                                status=status.HTTP_400_BAD_REQUEST)
+                return Response(
+                    {"error": "response_delay_seconds butun son bo'lishi kerak"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        # Yangi: is_paused maydonini yangilash
+        if 'is_paused' in request.data:
+            # is_paused boolean bo‘lishi kerak, string "true"/"false" ni ham qabul qilamiz
+            val = request.data['is_paused']
+            if isinstance(val, bool):
+                bot.is_paused = val
+            elif isinstance(val, str):
+                if val.lower() in ['true', '1']:
+                    bot.is_paused = True
+                elif val.lower() in ['false', '0']:
+                    bot.is_paused = False
+                else:
+                    return Response(
+                        {"error": "is_paused qiymati true yoki false bo'lishi kerak"},
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+            else:
+                return Response(
+                    {"error": "is_paused qiymati true yoki false bo'lishi kerak"},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            updated = True
 
         if not updated:
-            return Response({"error": "Yangilash uchun hech qanday maydon berilmadi"},
-                            status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"error": "Yangilash uchun hech qanday maydon berilmadi"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         bot.save()
         return Response({"message": "Bot ma'lumotlari yangilandi"})

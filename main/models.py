@@ -22,6 +22,7 @@ class User(AbstractBaseUser):
     email = models.EmailField(unique=True)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
+    is_admin = models.BooleanField(default=False)
 
     objects = UserManager()
 
@@ -38,6 +39,7 @@ class TelegramBot(models.Model):
     bot_token = models.CharField(max_length=100,blank=True,null=True)
     bot_prompt = models.TextField(blank=True)
     response_delay_seconds = models.PositiveIntegerField(default=0)
+    is_paused = models.BooleanField(default=False)
 
 
 class TelegramConversation(models.Model):
