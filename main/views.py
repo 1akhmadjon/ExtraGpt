@@ -65,6 +65,8 @@ def addbot_view(request):
 
 def editbot_view(request, bot_id):
     return render(request, "editbot.html", {'bot_id': bot_id})
+def admin_view(request):
+    return render(request, "admin-panel/dashboard/dashboard.html")
 
 
 class GoogleLoginURLView(APIView):
@@ -415,8 +417,8 @@ class ListMyBotsAPIView(APIView):
                 "bot_token": bot.bot_token,
                 "bot_prompt": bot.bot_prompt,
                 "response_delay_seconds": bot.response_delay_seconds,
-                "is_paused": bot.is_paused  # yangi maydon qo'shildi
-            }
+                    "is_paused": bot.is_paused  # yangi maydon qo'shildi
+                }
             for bot in bots
         ]
         return Response(result)

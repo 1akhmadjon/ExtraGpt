@@ -7,6 +7,7 @@ from main.views import (
     playground_view, dashboard_view, addbot_view,
     mybots_view, tables_view, integrations_view, main_view,
     conversations_view, editbot_view,
+    admin_view,
 
     # Auth va Google OAuth
     GoogleLoginURLView, GoogleAuthView,
@@ -44,7 +45,7 @@ urlpatterns = [
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # 🎮 Playground sahifalari (frontend HTML sahifalar)
-  
+    path('admin/', admin_view, name='admin'), 
     # 🎮 Simpler URLs for dashboard and other pages
     path('dashboard/', dashboard_view, name='dashboard'),
     path('mybots/', mybots_view, name='my_bots'),

@@ -1,33 +1,59 @@
 {% extends "playground.html" %}
 {% load static %}
-{% block content %}
 
+{% block content %}
 {% include 'components/playgroundChat.html' %}
+
 <nav>
   <button onclick="navigate('main')">Main</button>
   <button onclick="navigate('tables')">Tables</button>
   <button onclick="navigate('integrations')">Integrations</button>
 </nav>
+
+<!-- ─────────── MAIN ─────────── -->
 <div id="main" class="component active">
   <div class="create-bot-container">
-   
-<form class="bot-form" id="bot-form-edit">
-  <input type="hidden" id="bot_id-edit" name="bot_id" />
-  <label for="bot_name">Bot Name</label>
-  <input type="text" id="bot_name-edit" name="bot_name" placeholder="Enter your bot's name" required />
-  <label for="instructions">Instructions</label>
-  <textarea id="instructions-edit" name="instructions" rows="6" placeholder="Tell the AI what it should do..." required></textarea>
-  <label for="bot_token">Telegram Bot Token</label>
-  <input type="password" autocomplete="off" id="bot_token-edit" name="bot_token" placeholder="Enter Telegram Bot Token" required />
-  
-  <div class="button-group" style="display: flex; gap: 10px; margin-top: 20px;">
-    <button type="submit" class="addFirstBott" style="width: 200px" id="submit-btn">Save Changes</button>
-    <button type="button" class="delete-btn" style="width: 120px; background-color: #dc3545; color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold;" id="delete-btn">Delete Bot</button>
-  </div>
-</form>
-    <div id="response-message" style="margin-top: 1em; color: #c9d1d9;"></div>
+
+    <form class="bot-form" id="bot-form-edit">
+      <input type="hidden" id="bot_id-edit" name="bot_id" />
+
+      <label for="bot_name">Bot Name</label>
+      <input type="text" id="bot_name-edit" name="bot_name"
+             placeholder="Enter your bot's name" required />
+
+      <label for="instructions">Instructions</label>
+      <textarea id="instructions-edit" name="instructions" rows="6"
+                placeholder="Tell the AI what it should do..." required></textarea>
+
+      <label for="bot_token">Telegram Bot Token</label>
+      <input type="password" autocomplete="off" id="bot_token-edit" name="bot_token"
+             placeholder="Enter Telegram Bot Token" required />
+
+      <!-- NEW: Response delay (seconds) -->
+      <label for="response_delay_seconds">Response Delay (seconds)</label>
+      <input type="number" min="0" id="response_delay_seconds-edit"
+             name="response_delay_seconds" placeholder="e.g. 2" required />
+
+      <!-- NEW: Pause toggle -->
+      <div class="toggle-group">
+        <span class="toggle-label">Pause Bot</span>
+        <label class="switch">
+          <input type="checkbox" id="is_paused-edit" name="is_paused">
+          <span class="slider round"></span>
+        </label>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="addFirstBott" id="submit-btn">Save Changes</button>
+        <button type="button" class="delete-btn" id="delete-btn">Delete Bot</button>
+      </div>
+    </form>
+
+    <div id="response-message" style="margin-top:1em;color:#c9d1d9;"></div>
   </div>
 </div>
+
+<!-- ─────────── TABLES ─────────── -->
 <div id="tables" class="component">
   <div class="tables-tab-container">
     <h2>Tables</h2>
@@ -47,12 +73,15 @@
     </div>
   </div>
 </div>
+
+<!-- ─────────── INTEGRATIONS ─────────── -->
 <div id="integrations" class="component">
   <div class="integrations-wrapper">
     <div class="integrations-header">
       <h2>Integrate Your Bot</h2>
       <p class="subtext">Connect your AI to external platforms effortlessly</p>
     </div>
+
     <div class="integration-row">
       <div class="integration-box" onclick="openModal('telegram')">
         <h3>Telegram</h3>
@@ -65,7 +94,9 @@
         <button>Connect</button>
       </div>
     </div>
+
     <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal()"></div>
+
     <div class="integration-modal" id="telegramModal">
       <div class="modal-content">
         <h3>Connect Telegram Bot</h3>
@@ -73,6 +104,7 @@
         <button onclick="closeModal()">Connect</button>
       </div>
     </div>
+
     <div class="integration-modal" id="instagramModal">
       <div class="modal-content">
         <h3>Connect Instagram</h3>
@@ -83,5 +115,9 @@
     </div>
   </div>
 </div>
-
 {% endblock %}
+
+<!-- ─────────── JS ─────────── -->
+
+
+<!-- ─────────── CSS ─────────── -->

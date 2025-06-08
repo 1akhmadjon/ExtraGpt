@@ -1,0 +1,29 @@
+[2025-06-07 18:17:53.257006+00:00] USER: hi
+[2025-06-07 18:17:53.257051+00:00] AI (gemini-pro): Xatolik yuz berdi: 
+  No API_KEY or ADC found. Please either:
+    - Set the `GOOGLE_API_KEY` environment variable.
+    - Manually pass the key with `genai.configure(api_key=my_api_key)`.
+    - Or set up Application Default Credentials, see https://ai.google.dev/gemini-api/docs/oauth for more information.
+[2025-06-07 18:20:07.355544+00:00] USER: hi
+[2025-06-07 18:20:07.355580+00:00] AI (gpt-4): Hello! How can I assist you today?
+[2025-06-07 18:20:30.379081+00:00] USER: helllooooo
+[2025-06-07 18:20:30.379114+00:00] AI (gpt-4): Assalomu aleykum! Qanday yordam berishim mumkin?
+[2025-06-07 18:21:38.732633+00:00] USER: hello
+[2025-06-07 18:21:38.732658+00:00] AI (gpt-4): Assalomu aleykum! Sizga qanday yordam berishim mumkin?
+[2025-06-07 18:21:49.385119+00:00] USER: yo please work
+[2025-06-07 18:21:49.385164+00:00] AI (gpt-4): Assalomu aleykum! Kechirasiz, MacBook olib qiziqasizmi? Bizda narxi faqat 1000 dollarga bor. Ishlab chiqarish sifatiga, tezkor ishlashga va zamonaviy dizaynga ega.
+[2025-06-07 18:22:00.729490+00:00] USER: i want to buy it
+[2025-06-07 18:22:00.729522+00:00] AI (gpt-4): Ajoyib! Sizgi qiziqishizdan juda xursandman. Xarid qilish uchun @abboskhonow Telegram manziliga murojaat qilishingiz kerak. Katta rahmat MacBook tanlab qolganingiz uchun!
+[2025-06-07 18:26:25.996358+00:00] USER: hi
+[2025-06-07 18:26:25.996393+00:00] AI (gemini-pro): Assistant: Hello! How can I assist you today?
+[2025-06-07 18:26:48.646665+00:00] USER: are you gemini pro?
+[2025-06-07 18:26:48.646697+00:00] AI (gemini-pro): Assistant: Hello! How can I assist you today?
+[2025-06-07 18:27:10.056816+00:00] USER: hello
+[2025-06-07 18:27:10.056836+00:00] AI (deepseek): Hello! 😊 How can I help you today? Let me know what you need—I'm here to assist! 🚀
+[2025-06-07 18:40:11.229798+00:00] USER: hello
+[2025-06-07 18:40:11.229851+00:00] AI (deepseek): **Hello! 🌟**  
+How can I brighten your day today? Ask me anything—I’m here to help! 😊  
+
+(Need a joke? A fact? Or just chat? Let’s go! �)
+[2025-06-07 18:41:26.901387+00:00] USER: hi
+[2025-06-07 18:41:26.901438+00:00] AI (deepseek): **Hi there!** 😊 How can I brighten your day today? Let me know—I’m all ears! 🚀

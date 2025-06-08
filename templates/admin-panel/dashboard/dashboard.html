@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f4f4f4;
+    }
+    h1 {
+      color: #333;
+    }
+    select, input, button {
+      margin: 5px;
+      padding: 5px;
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+    tr:nth-child(even) {
+      background: #eee;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Admin Panel</h1>
+
+  <section>
+    <button onclick="fetchUsers()">Load Users</button>
+    <select id="userSelect" onchange="loadUserBots()">
+      <option value="">-- Select User --</option>
+    </select>
+    <br>
+    <input type="text" id="updateUsername" placeholder="New username"/>
+    <button onclick="updateUser()">Update User</button>
+  </section>
+
+  <section>
+    <h3>User's Bots</h3>
+    <table id="botsTable">
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <script>
+    const token = localStorage.getItem("token");
+    console.log(token)
+
+    const authHeaders = {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json",
+    };
+
+    async function fetchUsers() {
+      try {
+        const res = await fetch('http://127.0.0.1:8000/admin/users/', {
+          headers: authHeaders,
+        });
+
+        if (!res.ok) throw new Error("Failed to load users");
+
+        const users = await res.json();
+        const select = document.getElementById('userSelect');
+        select.innerHTML = '<option value="">-- Select User --</option>';
+        users.forEach(user => {
+          const option = document.createElement('option');
+          option.value = user.id;
+          option.textContent = `${user.id} - ${user.name}`;
+          select.appendChild(option);
+        });
+      } catch (err) {
+        alert("Error fetching users: " + err.message);
+      }
+    }
+
+    async function loadUserBots() {
+      const userId = document.getElementById('userSelect').value;
+      if (!userId) return;
+
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/admin/users/${userId}/bots/`, {
+          headers: authHeaders,
+        });
+
+        if (!res.ok) throw new Error("Failed to load bots");
+
+        const bots = await res.json();
+        const tbody = document.querySelector('#botsTable tbody');
+        tbody.innerHTML = '';
+        bots.forEach(bot => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${bot.id}</td>
+            <td><input value="${bot.bot_name}" id="botName-${bot.id}"/></td>
+            <td><button onclick="updateBot(${bot.id})">Update</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        alert("Error loading bots: " + err.message);
+      }
+    }
+
+    async function updateUser() {
+      const userId = document.getElementById('userSelect').value;
+      const username = document.getElementById('updateUsername').value;
+
+      if (!userId || !username) {
+        alert('Select user and enter new username');
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/admin/users/${userId}/update/`, {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({ name: username }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.error || 'Failed to update user');
+        }
+
+        alert('User updated!');
+        fetchUsers();
+      } catch (err) {
+        alert("Error updating user: " + err.message);
+      }
+    }
+
+    async function updateBot(botId) {
+      const newName = document.getElementById(`botName-${botId}`).value;
+
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/admin/bots/${botId}/update/`, {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({ bot_name: newName }),
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.error || 'Failed to update bot');
+        }
+
+        alert('Bot updated!');
+      } catch (err) {
+        alert("Error updating bot: " + err.message);
+      }
+    }
+  </script>
+
+</body>
+</html>
