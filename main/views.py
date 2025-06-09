@@ -181,7 +181,6 @@ class LoginAPIView(APIView):
     def post(self, request):
         email = request.data.get('email')
         password = request.data.get('password')
-
         if not email or not password:
             return Response({"error": "Email va parol kiritilishi kerak"}, status=status.HTTP_400_BAD_REQUEST)
 

@@ -19,18 +19,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const data = await response.json();
 
-
       if (response.ok) {
         if (!data.access) {
           alert('Access token not found in response.');
           return;
         }
 
-        localStorage.setItem('token', data.access);  // ✅ TO'G'RILANGAN QATOR
+        localStorage.setItem('token', data.access);
         alert('Login successful!');
-        window.location.href = '/dashboard/';
+
+        // Redirect based on is_admin
+        if (data.is_admin) {
+          window.location.href = '/admin/';
+        } else {
+          window.location.href = '/dashboard/';
+        }
+
       } else {
-        alert(data.detail || 'Invalid credentials');
+        alert(data.detail || data.error || 'Invalid credentials'); 
       }
     } catch (error) {
       console.error(error);

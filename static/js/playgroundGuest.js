@@ -1,7 +1,7 @@
-<!-- Make sure this HTML includes elements with IDs used below: chatForm, chatInput, chatBox, modelSelect, aiInstructions, etc. -->
+// <!-- Make sure this HTML includes elements with IDs used below: chatForm, chatInput, chatBox, modelSelect, aiInstructions, etc. -->
   class PlaygroundComponent {
     constructor() {
-      this.initializeElements();
+      this.initializeElements();          
       this.attachEventListeners();
       this.setupMobileHandlers();
     }
