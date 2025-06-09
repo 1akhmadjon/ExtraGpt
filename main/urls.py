@@ -1,6 +1,7 @@
 from django.urls import path
 
-from main.admin import UserListForAdminAPIView, UpdateUserByAdminAPIView, UserBotsAPIView, UpdateBotByAdminAPIView
+from main.admin import UserListForAdminAPIView, UpdateUserByAdminAPIView, UserBotsAPIView, UpdateBotByAdminAPIView, \
+    JobCreateAPIView, JobManageAPIView
 from main.views import (
     # HTML sahifalar (template views)
     home_view, register_view, login_view,
@@ -15,7 +16,7 @@ from main.views import (
 
     # Botlar va Chat API
     AIChatAPIView, AddBotAPIView, ListMyBotsAPIView, TelegramWebhookAPIView, ConversationsAPIView, UpdateBotAPIView,
-    DeleteBotAPIView
+    DeleteBotAPIView, DashboardAPIView, AITestAPIView, JobListAPIView
 )
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -25,12 +26,15 @@ from rest_framework_simplejwt.views import (
 urlpatterns = [
     # 🏠 Bosh sahifa
     path('', home_view, name='home'),
+    path('api/dashboard/', DashboardAPIView.as_view(), name='dashboard'),
 
     # ADMIN Apilari
     path('admin/users/', UserListForAdminAPIView.as_view()),
     path('admin/users/<int:user_id>/update/', UpdateUserByAdminAPIView.as_view()),
     path('admin/users/<int:user_id>/bots/', UserBotsAPIView.as_view()),
     path('admin/bots/<int:bot_id>/update/', UpdateBotByAdminAPIView.as_view()),
+    path('admin/jobs/create/', JobCreateAPIView.as_view()),   # POST - yangi job yaratish
+    path('admin/jobs/', JobManageAPIView.as_view()),
 
     # 👤 Foydalanuvchi ro'yxatdan o'tish / login
     path('register/', register_view, name='register'),
@@ -64,6 +68,7 @@ urlpatterns = [
 
     # Chat API
     path("api/ai-chat/", AIChatAPIView.as_view(), name="ai_chat"),
+    path("api/ai-test/", AITestAPIView.as_view(), name="ai_chat"),
 
     # Telegram Bot APIs
     path('api/add-bot/', AddBotAPIView.as_view(), name='add-bot'),
@@ -72,4 +77,6 @@ urlpatterns = [
     path('api/user/bots/chats/', ConversationsAPIView.as_view(), name='user_bots_chats_api'),
     path('api/user/bots/update/<int:bot_id>/', UpdateBotAPIView.as_view(), name='update-bot'),
     path('api/user/bots/delete/<int:bot_id>/', DeleteBotAPIView.as_view(), name='delete-bot'),
+
+    path('api/jobs/', JobListAPIView.as_view(), name='job-list'),
 ]

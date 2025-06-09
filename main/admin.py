@@ -14,7 +14,7 @@ from django.contrib.auth import get_user_model, authenticate
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from main.models import User, TelegramBot
+from main.models import User, TelegramBot, Job
 from main.utils import IsAdminPermission
 
 
@@ -134,3 +134,89 @@ class UpdateBotByAdminAPIView(APIView):
 
         bot.save()
         return Response({"message": "Bot ma'lumotlari yangilandi"}, status=200)
+
+
+
+class JobCreateAPIView(APIView):
+    permission_classes = [IsAdminPermission]
+
+    def post(self, request):
+        title = request.data.get("title")
+        instruction = request.data.get("instruction")
+
+        if not title or not instruction:
+            return Response({"error": "Title and instruction are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        title = title.strip()
+        instruction = instruction.strip()
+
+        if len(title) == 0 or len(instruction) == 0:
+            return Response({"error": "Title and instruction cannot be empty."}, status=status.HTTP_400_BAD_REQUEST)
+
+        job = Job.objects.create(title=title, instruction=instruction)
+        return Response({
+            "id": job.id,
+            "title": job.title,
+            "instruction": job.instruction
+        }, status=status.HTTP_201_CREATED)
+
+
+
+class JobManageAPIView(APIView):
+    permission_classes = [IsAdminPermission]
+
+    def get(self, request):
+        jobs = Job.objects.all()
+        job_list = [{"id": job.id, "title": job.title, "instruction": job.instruction} for job in jobs]
+        return Response(job_list)
+
+    def patch(self, request):
+        job_id = request.data.get("id")
+        if not job_id:
+            return Response({"error": "Job id is required for update."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            job = Job.objects.get(id=job_id)
+        except Job.DoesNotExist:
+            return Response({"error": "Job not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        title = request.data.get('title')
+        instruction = request.data.get('instruction')
+        updated = False
+
+        if title is not None:
+            title = title.strip()
+            if len(title) == 0:
+                return Response({"error": "Title cannot be empty."}, status=status.HTTP_400_BAD_REQUEST)
+            job.title = title
+            updated = True
+
+        if instruction is not None:
+            instruction = instruction.strip()
+            if len(instruction) == 0:
+                return Response({"error": "Instruction cannot be empty."}, status=status.HTTP_400_BAD_REQUEST)
+            job.instruction = instruction
+            updated = True
+
+        if not updated:
+            return Response({"error": "No valid fields provided to update."}, status=status.HTTP_400_BAD_REQUEST)
+
+        job.save()
+        return Response({
+            "id": job.id,
+            "title": job.title,
+            "instruction": job.instruction
+        })
+
+    def delete(self, request):
+        job_id = request.data.get("id")
+        if not job_id:
+            return Response({"error": "Job id is required for delete."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            job = Job.objects.get(id=job_id)
+        except Job.DoesNotExist:
+            return Response({"error": "Job not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        job.delete()
+        return Response({"message": "Job successfully deleted."}, status=status.HTTP_204_NO_CONTENT)

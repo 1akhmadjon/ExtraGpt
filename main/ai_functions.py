@@ -1,6 +1,7 @@
 import os
 
 import openai
+from openai.error import OpenAIError, RateLimitError, Timeout, APIError, AuthenticationError
 from dotenv import load_dotenv
 from django.conf import settings
 import google.generativeai as genai
@@ -30,11 +31,32 @@ def get_ai_response(bot_prompt, chat_history, user_message):
 
 def chat_with_gpt(prompt: str, messages: list) -> str:
     full_messages = [{"role": "system", "content": prompt}] + messages[1:]
-    response = openai.ChatCompletion.create(
-        model="gpt-4",  # yoki "gpt-3.5-turbo"
-        messages=full_messages
-    )
-    return response.choices[0].message.content.strip()
+
+    try:
+        response = openai.ChatCompletion.create(
+            model="gpt-4",
+            messages=full_messages,
+            temperature=0.7,
+            max_tokens=1024,
+            top_p=1.0,
+            frequency_penalty=0.0,
+            presence_penalty=0.0
+        )
+        return response.choices[0].message.content.strip()
+
+    except RateLimitError:
+        return "⚠️ Hozircha juda ko'p so‘rov yuborildi. Iltimos, biroz kutib qayta urinib ko‘ring."
+    except AuthenticationError:
+        return "❌ API kalitida muammo bor. Administratorga murojaat qiling."
+    except Timeout:
+        return "⌛ So‘rov vaqti tugadi. Qayta urinib ko‘ring."
+    except APIError as api_err:
+        return f"❗ GPT xizmatida xatolik: {str(api_err)}"
+    except OpenAIError as e:
+        return f"⚠️ AI bilan bog‘liq noaniq xatolik: {str(e)}"
+    except Exception as general_err:
+        return f"❌ Kutilmagan xatolik yuz berdi: {str(general_err)}"
+
 
 
 def chat_with_gemini(prompt: str, messages: list) -> str:

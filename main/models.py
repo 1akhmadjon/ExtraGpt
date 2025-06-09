@@ -38,6 +38,7 @@ class TelegramBot(models.Model):
     bot_name = models.CharField(max_length=50,blank=True,null=True)
     bot_token = models.CharField(max_length=100,blank=True,null=True)
     bot_prompt = models.TextField(blank=True)
+    token_usage = models.IntegerField(default=0)
     response_delay_seconds = models.PositiveIntegerField(default=0)
     is_paused = models.BooleanField(default=False)
 
@@ -50,7 +51,6 @@ class TelegramConversation(models.Model):
     bot = models.ForeignKey('TelegramBot', on_delete=models.CASCADE)
     is_user = models.BooleanField()  # True for user, False for bot/AI
     message_text = models.TextField()
-    token_usage = models.IntegerField(default=0)
     timestamp = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -58,3 +58,9 @@ class TelegramConversation(models.Model):
         return f"{who} [{self.chat_id}]: {self.message_text[:40]}"
 
 
+class Job(models.Model):
+    title = models.CharField(max_length=100, unique=True)
+    instruction = models.TextField()
+
+    def __str__(self):
+        return self.title

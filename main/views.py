@@ -1,5 +1,6 @@
 from time import sleep
 
+from django.db.models.aggregates import Sum
 from django.shortcuts import render, redirect
 import requests
 import os
@@ -16,7 +17,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .ai_functions import get_ai_response, chat_with_gpt, chat_with_deepseek, chat_with_gemini
-from .models import User, TelegramConversation, TelegramBot
+from .models import User, TelegramConversation, TelegramBot, Job
 from rest_framework import status
 from dotenv import load_dotenv
 
@@ -202,6 +203,51 @@ class LoginAPIView(APIView):
 
 
 
+class AITestAPIView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        session_key = request.session.session_key
+        if not session_key:
+            request.session.create()
+            session_key = request.session.session_key
+
+        bot_prompt = request.data.get("prompt")
+        user_message = request.data.get("message")
+
+        if not bot_prompt:
+            return Response({"error": "bot_prompt is required."}, status=status.HTTP_400_BAD_REQUEST)
+        if not user_message:
+            return Response({"error": "user_message is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        os.makedirs(CHAT_DIR, exist_ok=True)
+        file_path = os.path.join(CHAT_DIR, f"{session_key}.txt")
+
+        chat_history = []
+        if os.path.exists(file_path):
+            with open(file_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    if "USER:" in line:
+                        content = line.split("USER:", 1)[1].strip()
+                        chat_history.append({"role": "user", "content": content})
+                    elif "AI" in line:
+                        parts = line.split("):", 1)
+                        if len(parts) > 1:
+                            content = parts[1].strip()
+                            chat_history.append({"role": "assistant", "content": content})
+
+        try:
+            ai_reply, _ = get_ai_response(bot_prompt, chat_history, user_message)
+
+            with open(file_path, "a", encoding="utf-8") as f:
+                f.write(f"[{now()}] USER: {user_message}\n")
+                f.write(f"[{now()}] AI (gpt-4): {ai_reply}\n")
+
+            return Response({"reply": ai_reply})
+
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
 
 
 class AIChatAPIView(APIView):
@@ -213,32 +259,37 @@ class AIChatAPIView(APIView):
             request.session.create()
             session_key = request.session.session_key
 
+        # ✅ Limit nazorati
         request_count = request.session.get("request_count", 0)
         if request_count >= MAX_REQUESTS_PER_SESSION:
             return Response({"error": "Request limit reached (30)"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         request.session["request_count"] = request_count + 1
 
-        model = request.data.get("model")
-        prompt = request.data.get("prompt")
+        # ✅ So‘rovdan kerakli ma'lumotlar
+        job_title = request.data.get("job_title")  # Kasb nomi
+        user_instruction = request.data.get("instruction")  # Foydalanuvchi yozgan instruction
         user_input = request.data.get("message")
 
-        if prompt and model:
-            request.session["model"] = model
-            request.session["prompt"] = prompt
-        else:
-            model = request.session.get("model")
-            prompt = request.session.get("prompt")
-
-        if not model or not prompt:
-            return Response({"error": "Model and prompt are required initially."}, status=status.HTTP_400_BAD_REQUEST)
+        if not job_title or not user_instruction:
+            return Response({"error": "Job title and instruction are required."}, status=status.HTTP_400_BAD_REQUEST)
 
         if not user_input:
             return Response({"error": "Message is required."}, status=status.HTTP_400_BAD_REQUEST)
 
+        try:
+            job = Job.objects.get(title=job_title)
+        except Job.DoesNotExist:
+            return Response({"error": "Job not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # 🔧 Final prompt yasash
+        combined_prompt = f"{job.instruction.strip()}\n{user_instruction.strip()}"
+
+        # 💾 Faylga yozish uchun
         os.makedirs(CHAT_DIR, exist_ok=True)
         file_path = os.path.join(CHAT_DIR, f"{session_key}.txt")
 
-        messages = [{"role": "system", "content": prompt}]
+        # 🧠 Oldingi kontekstni olish
+        messages = [{"role": "system", "content": combined_prompt}]
         if os.path.exists(file_path):
             with open(file_path, "r", encoding="utf-8") as f:
                 for line in f:
@@ -250,31 +301,22 @@ class AIChatAPIView(APIView):
                         if len(parts) > 1:
                             content = parts[1].strip()
                             messages.append({"role": "assistant", "content": content})
-                        else:
-                            # Agar kutilgan formatda bo'lmasa, qatorni o'tkazib yuborish yoki logga yozish mumkin
-                            print(f"Qatorni tahlil qilib bo'lmadi: {line}")
 
+        # ➕ Yangi user message
         messages.append({"role": "user", "content": user_input})
 
         try:
-            if model.startswith("gpt-"):
-                ai_reply = chat_with_gpt(prompt, messages)
-            elif model.lower() == "deepseek":
-                ai_reply = chat_with_deepseek(prompt, messages)
-            elif model.lower() == "gemini-pro":
-                ai_reply = chat_with_gemini(prompt, messages)
-            else:
-                return Response({"error": "Unknown model selected."}, status=status.HTTP_400_BAD_REQUEST)
+            ai_reply = chat_with_gpt(combined_prompt, messages)
 
+            # ✅ Javobni yozish
             with open(file_path, "a", encoding="utf-8") as f:
                 f.write(f"[{now()}] USER: {user_input}\n")
-                f.write(f"[{now()}] AI ({model}): {ai_reply}\n")
+                f.write(f"[{now()}] AI (gpt): {ai_reply}\n")
 
             return Response({"reply": ai_reply})
 
         except Exception as e:
             return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
 
 
 @method_decorator(csrf_exempt, name='dispatch')
@@ -325,12 +367,9 @@ class TelegramWebhookAPIView(APIView):
 
             delay_seconds = bot.response_delay_seconds or 0
             sleep(delay_seconds)
-            # 🔢 Token usage +1
-            last_entry = TelegramConversation.objects.filter(
-                bot=bot, chat_id=chat_id, is_user=False
-            ).order_by('-id').first()
-            previous_token_usage = last_entry.token_usage if last_entry else 0
-            new_token_usage = previous_token_usage + 1
+            # 🔢 Token usage ni TelegramBot modelida +1 qilamiz
+            bot.token_usage += 1
+            bot.save()
 
             # 📤 AI javobini bazaga saqlash
             TelegramConversation.objects.create(
@@ -339,7 +378,6 @@ class TelegramWebhookAPIView(APIView):
                 bot=bot,
                 is_user=False,
                 message_text=ai_message,
-                token_usage=new_token_usage,
                 username=username,
                 first_name=first_name
             )
@@ -389,7 +427,7 @@ class AddBotAPIView(APIView):
             response_delay_seconds=int(delay)  # ✅ Bazaga saqlayapmiz
         )
 
-        webhook_url = f"https://d942-213-230-92-19.ngrok-free.app/api/telegram/webhook/{bot_token}/"
+        webhook_url = f"https://1c8f-213-230-118-123.ngrok-free.app/api/telegram/webhook/{bot_token}/"
         webhook_response = set_telegram_webhook(bot_token, webhook_url)
 
         if not webhook_response.ok:
@@ -553,3 +591,44 @@ class DeleteBotAPIView(APIView):
 
         bot.delete()
         return Response({"message": "Bot muvaffaqiyatli o‘chirildi"})
+
+
+class DashboardAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        bots = TelegramBot.objects.filter(user_id=user)
+        bot_count = bots.count()
+
+        # Umumiy token usage
+        total_token_usage = bots.aggregate(Sum('token_usage'))['token_usage__sum'] or 0
+
+        # chat_id bo‘yicha unikal suhbatlar soni
+        unique_conversations = TelegramConversation.objects.filter(user=user) \
+            .values('chat_id') \
+            .distinct() \
+            .count()
+
+        return Response({
+            "your_bots": bot_count,
+            "conversations": unique_conversations,
+            "total_spending": round(total_token_usage * 0.02, 2),  # sent
+            "api_usage": total_token_usage
+        })
+
+
+class JobListAPIView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        jobs = Job.objects.all().order_by('id')
+        job_data = [
+            {
+                "id": job.id,
+                "title": job.title,
+                "instruction": job.instruction
+            }
+            for job in jobs
+        ]
+        return Response(job_data)

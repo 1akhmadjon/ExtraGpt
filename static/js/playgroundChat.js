@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const csrfToken = getCSRFToken();
 
-    fetch("http://127.0.0.1:8000/api/ai-chat/", {
+    fetch("http://127.0.0.1:8000/api/ai-test/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
