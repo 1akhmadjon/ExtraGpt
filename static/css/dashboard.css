@@ -22,7 +22,7 @@
 .card {
   background-color: #1f1f1f;
   padding: 1.5rem;
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.04);
   text-align: center;
   transition: transform 0.2s ease;

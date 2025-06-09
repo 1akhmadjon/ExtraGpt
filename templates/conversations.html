@@ -1,26 +1,28 @@
-{% extends "playground.html" %}
-{% load static %}
+  {% extends "playground.html" %}
+  {% load static %}
 
-{% block head %}
-  <link rel="stylesheet" href="{% static 'css/chat.css' %}">
-{% endblock %}
+  {% block head %}
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+  {% endblock %}
 
-{% block content %}
-  <div class="chat-wrapper">
-    <div class="sidebar-chatlist">
-      <select id="botSelect"></select>
-      <div id="chatList" class="chat-list"></div>
-    </div>
+  {% block content %}
+    <div class="chat-wrapper">
+      <button class="sidebar-toggle" aria-label="Toggle chat list">Chats</button>
 
-    <div class="chat-main">
-      <div id="userHeader" class="chat-user-header"></div>
-      <div id="chatMessages" class="chat-messages">
-        <p>Select a chat to view messages</p>
+      <div class="sidebar-chatlist">
+        <select id="botSelect"></select>
+        <div id="chatList" class="chat-list"></div>
+      </div>
+
+      <div class="chat-main">
+        <div id="userHeader" class="chat-user-header"></div>
+        <div id="chatMessages" class="chat-messages">
+          <p>Select a chat to view messages</p>
+        </div>
       </div>
     </div>
-  </div>
-{% endblock %}
+  {% endblock %}
 
-{% block scripts %}
-  <script src="{% static 'js/conversations.js' %}"></script>
-{% endblock %}
+  {% block scripts %}
+    <script src="{% static 'js/conversations.js' %}"></script>
+  {% endblock %}

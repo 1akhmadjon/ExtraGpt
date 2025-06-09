@@ -1,395 +1,468 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Responsive Admin Panel</title>
-<style>
-  * {
-    box-sizing: border-box;
-  }
-  body, html {
-    margin: 0; padding: 0; height: 100%;
-    font-family: Arial, sans-serif;
-    background: #f4f4f4;
-  }
-  .container {
-    display: flex;
-    height: 100vh;
-  }
-  /* Sidebar */
-  .sidebar {
-    width: 220px;
-    background: #222;
-    color: white;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.3s ease;
-  }
-  .sidebar h2 {
-    padding: 20px;
-    margin: 0;
-    font-weight: normal;
-    border-bottom: 1px solid #444;
-  }
-  .sidebar nav {
-    flex-grow: 1;
-  }
-  .sidebar nav button {
-    width: 100%;
-    padding: 15px 20px;
-    border: none;
-    background: none;
-    color: white;
-    text-align: left;
-    cursor: pointer;
-    font-size: 16px;
-    border-bottom: 1px solid #444;
-    transition: background 0.3s;
-  }
-  .sidebar nav button:hover,
-  .sidebar nav button.active {
-    background: #444;
-  }
-
-  /* Main Content */
-  .main {
-    flex-grow: 1;
-    padding: 20px;
-    overflow-y: auto;
-    transition: margin-left 0.3s ease;
-  }
-  h1 {
-    margin-top: 0;
-    color: #333;
-  }
-
-  /* Dashboard cards */
-  .cards {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-  }
-  .card {
-    flex: 1 1 180px;
-    background: white;
-    padding: 20px;
-    border-radius: 6px;
-    box-shadow: 0 0 5px #ccc;
-    text-align: center;
-  }
-  .card h3 {
-    margin: 0 0 10px;
-    color: #555;
-    font-weight: normal;
-  }
-  .card p {
-    font-size: 1.8em;
-    margin: 0;
-    color: #111;
-  }
-
-  /* Tables */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    box-shadow: 0 0 5px #ccc;
-  }
-  th, td {
-    padding: 10px;
-    border: 1px solid #ddd;
-  }
-  th {
-    background: #f0f0f0;
-    text-align: left;
-  }
-  tr:nth-child(even) {
-    background: #fafafa;
-  }
-
-  /* Scroll for long tables */
-  .table-wrapper {
-    max-height: 70vh;
-    overflow-y: auto;
-    margin-top: 10px;
-  }
-
-  /* Hamburger Button */
-  .hamburger {
-    display: none;
-    position: fixed;
-    top: 15px;
-    left: 15px;
-    width: 30px;
-    height: 25px;
-    cursor: pointer;
-    z-index: 1001;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .hamburger div {
-    height: 4px;
-    background: #222;
-    border-radius: 2px;
-  }
-
-  /* Mobile styles */
-  @media (max-width: 768px) {
-    .container {
-      flex-direction: column;
-      height: 100vh;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Responsive Admin Panel</title>
+  <style>
+    * {
+      box-sizing: border-box
     }
-    .sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
+
+    body,
+    html {
+      margin: 0;
       height: 100%;
-      width: 220px;
-      z-index: 1000;
-      transform: translateX(-100%);
-      box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+      font-family: Arial, Helvetica, sans-serif;
+      background: #121212;
+      color: #e0e0e0
     }
-    .sidebar.open {
-      transform: translateX(0);
-    }
-    .main {
-      padding: 60px 20px 20px 20px;
-      margin-left: 0;
-    }
-    .hamburger {
+
+    .container {
       display: flex;
-      background: white;
-      padding: 5px;
-      border-radius: 4px;
-      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      height: 100vh
     }
-  }
-</style>
+
+    /* sidebar */
+    .sidebar {
+      width: 220px;
+      background: #1f1f1f;
+      display: flex;
+      flex-direction: column;
+      transition: transform .3s
+    }
+
+    .sidebar h2 {
+      padding: 20px;
+      margin: 0;
+      border-bottom: 1px solid #333;
+      font-weight: 400
+    }
+
+    .sidebar nav button {
+      width: 100%;
+      padding: 15px 20px;
+      border: 0;
+      background: none;
+      color: #e0e0e0;
+      text-align: left;
+      font-size: 16px;
+      border-bottom: 1px solid #333;
+      cursor: pointer;
+      transition: background .3s
+    }
+
+    .sidebar nav button:hover,
+    .sidebar nav button.active {
+      background: #333
+    }
+
+    /* main */
+    .main {
+      flex-grow: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: #121212
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #fff
+    }
+
+    /* cards */
+    .cards {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap
+    }
+
+    .card {
+      flex: 1 1 180px;
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 6px;
+      box-shadow: 0 0 5px #000;
+      text-align: center
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      color: #ccc;
+      font-weight: 400
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 1.8em;
+      color: #fff
+    }
+
+    /* tables */
+    .table-wrapper {
+      max-height: 70vh;
+      overflow-y: auto;
+      margin-top: 10px
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #1e1e1e;
+      color: #e0e0e0;
+      box-shadow: 0 0 5px #000
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border: 1px solid #333
+    }
+
+    th {
+      background: #2a2a2a;
+      text-align: left
+    }
+
+    tr:nth-child(even) {
+      background: #1b1b1b
+    }
+
+    /* hamburger */
+    .hamburger {
+      display: none;
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      width: 30px;
+      height: 25px;
+      z-index: 1001;
+      cursor: pointer;
+      flex-direction: column;
+      justify-content: space-between
+    }
+
+    .hamburger div {
+      height: 4px;
+      background: #fff;
+      border-radius: 2px
+    }
+
+    @media(max-width:768px) {
+      .container {
+        flex-direction: column
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100%;
+        transform: translateX(-100%);
+        box-shadow: 2px 0 5px rgba(0, 0, 0, .5)
+      }
+
+      .sidebar.open {
+        transform: translateX(0)
+      }
+
+      .main {
+        padding: 60px 20px 20px
+      }
+
+      .hamburger {
+        display: flex;
+        background: #1f1f1f;
+        padding: 5px;
+        border-radius: 4px;
+        box-shadow: 0 0 5px rgba(0, 0, 0, .4)
+      }
+    }
+
+    /* buttons */
+    .btn {
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer
+    }
+
+    .btn-edit {
+      background: #0066ff;
+      color: #fff
+    }
+
+    .btn-cancel {
+      background: #444;
+      color: #fff;
+      margin-left: 8px
+    }
+
+    input[type="text"],
+    textarea {
+      background-color: #2a2a2a;
+      color: #e0e0e0;
+      border: 1px solid #444;
+      border-radius: 4px;
+    }
+
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: #888;
+    }
+
+    button {
+      background-color: #3b3b3b;
+      color: #f0f0f0;
+      border: 1px solid #555;
+      border-radius: 4px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #4a4a4a;
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar" role="button" tabindex="0">
-  <div></div>
-  <div></div>
-  <div></div>
-</div>
+  <!-- hamburger -->
+  <div class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar" role="button" tabindex="0">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
 
-<div class="container">
-  <aside class="sidebar" id="sidebar">
-    <h2>Admin Panel</h2>
-    <nav>
-      <button id="dashboardBtn" class="active" onclick="showSection('dashboard')">Dashboard</button>
-      <button id="usersBtn" onclick="showSection('users')">Users</button>
-      <button id="botsBtn" onclick="showSection('bots')">Bots</button>
-    </nav>
-  </aside>
+  <div class="container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <h2>ExtraGPT</h2>
+      <nav>
+        <button id="dashboardBtn" class="active" onclick="showSection('dashboard')">Dashboard</button>
+        <button id="usersBtn" onclick="showSection('users')">Users</button>
+        <button id="jobsBtn" onclick="showSection('jobs')">Jobs</button>
+      </nav>
+    </aside>
 
-  <main class="main" id="mainContent">
-    <!-- Dashboard Section -->
-    <section id="dashboardSection">
-      <h1>Dashboard</h1>
-      <div class="cards">
-        <div class="card">
-          <h3>Total Users</h3>
-          <p id="totalUsers">-</p>
+    <!-- MAIN -->
+    <main class="main" id="mainContent">
+
+      <!-- Dashboard -->
+      <section id="dashboardSection">
+        <h1>Dashboard</h1>
+        <div class="cards">
+          <div class="card">
+            <h3>Total Users</h3>
+            <p id="totalUsers">-</p>
+          </div>
+          <div class="card">
+            <h3>Users Today</h3>
+            <p id="usersToday">-</p>
+          </div>
+          <div class="card">
+            <h3>Total Bots</h3>
+            <p id="totalBots">-</p>
+          </div>
+          <div class="card">
+            <h3>Total Conversations</h3>
+            <p id="totalConversations">-</p>
+          </div>
+          <div class="card">
+            <h3>Token Spending</h3>
+            <p id="tokenSpending">-</p>
+          </div>
         </div>
-        <div class="card">
-          <h3>Users Today</h3>
-          <p id="usersToday">-</p>
+      </section>
+
+      <!-- Users -->
+      <section id="usersSection" style="display:none;">
+        <h1>Users</h1>
+        <button onclick="fetchUsers()">Reload Users</button>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
         </div>
-        <div class="card">
-          <h3>Total Bots</h3>
-          <p id="totalBots">-</p>
+      </section>
+
+      <!-- Jobs -->
+      <section id="jobsSection" style="display:none;">
+        <h1>Jobs</h1>
+
+        <!-- Job Form (Add / Edit) -->
+        <form id="jobForm" style="margin-bottom:20px;">
+          <input type="hidden" id="jobId">
+          <div>
+            <label for="jobTitle">Title:</label><br>
+            <input id="jobTitle" type="text" required style="width:100%;padding:8px;margin-top:4px;">
+          </div>
+          <div style="margin-top:12px;">
+            <label for="jobInstructions">Instructions:</label><br>
+            <textarea id="jobInstructions" rows="4" required style="width:100%;padding:8px;margin-top:4px;"></textarea>
+          </div>
+          <button id="jobSubmitBtn" type="submit" style="margin-top:12px;padding:10px 16px;">Add Job</button>
+          <button id="cancelEditBtn" type="button" class="btn btn-cancel" style="display:none;">Cancel Edit</button>
+        </form>
+
+        <button onclick="fetchJobs()">Reload Jobs</button>
+        <div class="table-wrapper" style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Instructions</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobsTableBody"></tbody>
+          </table>
         </div>
-        <div class="card">
-          <h3>Total Conversations</h3>
-          <p id="totalConversations">-</p>
-        </div>
-        <div class="card">
-          <h3>Token Spending</h3>
-          <p id="tokenSpending">-</p>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Users Section -->
-    <section id="usersSection" style="display:none;">
-      <h1>Users</h1>
-      <button onclick="fetchUsers()">Reload Users</button>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Created At</th>
-            </tr>
-          </thead>
-          <tbody id="usersTableBody">
-            <!-- Users will load here -->
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </main>
+  </div>
 
-    <!-- Bots Section -->
-    <section id="botsSection" style="display:none;">
-      <h1>Bots</h1>
-      <button onclick="fetchBots()">Reload Bots</button>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Bot Name</th>
-              <th>User ID</th>
-              <th>Created At</th>
-            </tr>
-          </thead>
-          <tbody id="botsTableBody">
-            <!-- Bots will load here -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-</div>
+  <script>
+    /* ----------------- globals & helpers ----------------- */
+    const token = localStorage.getItem('token') || '';
+    const authHeaders = { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" };
+    let editMode = false;   // false = add, true = edit
 
-<script>
-  const token = localStorage.getItem("token") || '';
-  const authHeaders = {
-    "Authorization": `Bearer ${token}`,
-    "Content-Type": "application/json",
-  };
-
-  function showSection(section) {
-    // Hide all
-    document.getElementById('dashboardSection').style.display = 'none';
-    document.getElementById('usersSection').style.display = 'none';
-    document.getElementById('botsSection').style.display = 'none';
-
-    // Remove active from buttons
-    document.getElementById('dashboardBtn').classList.remove('active');
-    document.getElementById('usersBtn').classList.remove('active');
-    document.getElementById('botsBtn').classList.remove('active');
-
-    // Show selected section and set active button
-    if (section === 'dashboard') {
-      document.getElementById('dashboardSection').style.display = 'block';
-      document.getElementById('dashboardBtn').classList.add('active');
-      loadDashboard();
-    } else if (section === 'users') {
-      document.getElementById('usersSection').style.display = 'block';
-      document.getElementById('usersBtn').classList.add('active');
-      fetchUsers();
-    } else if (section === 'bots') {
-      document.getElementById('botsSection').style.display = 'block';
-      document.getElementById('botsBtn').classList.add('active');
-      fetchBots();
+    /* ---------------- Section navigation ---------------- */
+    function showSection(section) {
+      ['dashboardSection', 'usersSection', 'jobsSection'].forEach(id => document.getElementById(id).style.display = 'none');
+      ['dashboardBtn', 'usersBtn', 'jobsBtn'].forEach(id => document.getElementById(id).classList.remove('active'));
+      document.getElementById(section + 'Section').style.display = 'block';
+      document.getElementById(section + 'Btn').classList.add('active');
+      if (section === 'dashboard') loadDashboard();
+      if (section === 'users') fetchUsers();
+      if (section === 'jobs') fetchJobs();
+      if (window.innerWidth <= 768) toggleSidebar(false);
     }
 
-    // Close sidebar on mobile when a menu item is clicked
-    if(window.innerWidth <= 768) {
-      toggleSidebar(false);
+    /* ---------------- Dashboard ---------------- */
+    async function loadDashboard() {
+      try {
+        const r = await fetch('http://127.0.0.1:8000/admin/dashboard-stats/', { headers: authHeaders });
+        if (!r.ok) throw new Error('Failed');
+        const d = await r.json();
+        ['totalUsers', 'usersToday', 'totalBots', 'totalConversations', 'tokenSpending']
+          .forEach(k => document.getElementById(k).textContent = d[k] ?? '-');
+      } catch (e) { alert('Dashboard error: ' + e.message) }
     }
-  }
 
-  async function loadDashboard() {
-    try {
-      const res = await fetch('http://127.0.0.1:8000/admin/dashboard-stats/', {
-        headers: authHeaders,
-      });
-      if (!res.ok) throw new Error('Failed to fetch dashboard stats');
-      const stats = await res.json();
-      document.getElementById('totalUsers').textContent = stats.total_users ?? '-';
-      document.getElementById('usersToday').textContent = stats.users_today ?? '-';
-      document.getElementById('totalBots').textContent = stats.total_bots ?? '-';
-      document.getElementById('totalConversations').textContent = stats.total_conversations ?? '-';
-      document.getElementById('tokenSpending').textContent = stats.token_spending ?? '-';
-    } catch (err) {
-      alert('Error loading dashboard: ' + err.message);
+    /* ---------------- Users ---------------- */
+    async function fetchUsers() {
+      try {
+        const r = await fetch('http://127.0.0.1:8000/admin/users/', { headers: authHeaders });
+        if (!r.ok) throw new Error('Failed');
+        const data = await r.json(), tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+        data.forEach(u => {
+          tbody.insertAdjacentHTML('beforeend', `
+          <tr><td>${u.id}</td><td>${u.name ?? '-'}</td><td>${u.email ?? '-'}</td>
+          <td>${new Date(u.created_at).toLocaleString()}</td></tr>`);
+        });
+      } catch (e) { alert('Users error: ' + e.message) }
     }
-  }
 
-  async function fetchUsers() {
-    try {
-      const res = await fetch('http://127.0.0.1:8000/admin/users/', {
-        headers: authHeaders,
-      });
-      if (!res.ok) throw new Error('Failed to fetch users');
-      const users = await res.json();
-      const tbody = document.getElementById('usersTableBody');
-      tbody.innerHTML = '';
-      users.forEach(u => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${u.id}</td>
-          <td>${u.name}</td>
-          <td>${u.email ?? '-'}</td>
-          <td>${new Date(u.created_at).toLocaleString()}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    } catch (err) {
-      alert('Error loading users: ' + err.message);
+    /* ---------------- Jobs ---------------- */
+    async function fetchJobs() {
+      try {
+        const r = await fetch('http://127.0.0.1:8000/admin/jobs/', { headers: authHeaders });
+        if (!r.ok) throw new Error('Failed');
+        const data = await r.json(), tbody = document.getElementById('jobsTableBody');
+        tbody.innerHTML = '';
+        data.forEach(j => {
+          tbody.insertAdjacentHTML('beforeend', `
+          <tr>
+            <td>${j.id}</td>
+            <td>${j.title ?? '-'}</td>
+            <td>${j.instruction ?? '-'}</td>
+            <td><button class="btn btn-edit" onclick="startEditJob(${j.id}, '${escapeQuotes(j.title)}', '${escapeQuotes(j.instruction)}')">Edit</button></td>
+          </tr>`);
+        });
+      } catch (e) { alert('Jobs error: ' + e.message) }
     }
-  }
 
-  async function fetchBots() {
-    try {
-      const res = await fetch('http://127.0.0.1:8000/admin/bots/', {
-        headers: authHeaders,
-      });
-      if (!res.ok) throw new Error('Failed to fetch bots');
-      const bots = await res.json();
-      const tbody = document.getElementById('botsTableBody');
-      tbody.innerHTML = '';
-      bots.forEach(b => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${b.id}</td>
-          <td>${b.bot_name}</td>
-          <td>${b.user_id}</td>
-          <td>${new Date(b.created_at).toLocaleString()}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    } catch (err) {
-      alert('Error loading bots: ' + err.message);
+    function escapeQuotes(str = '') { return String(str).replace(/'/g, "&#39;").replace(/"/g, "&quot;") }
+
+    /* ----- Add or Edit job ---- */
+    document.getElementById('jobForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = document.getElementById('jobId').value,
+        title = document.getElementById('jobTitle').value.trim(),
+        instruction = document.getElementById('jobInstructions').value.trim();
+      if (!title || !instruction) return alert('Fill all fields');
+
+      try {
+        if (editMode) {
+          /* PATCH (edit) */
+          const r = await fetch('http://127.0.0.1:8000/admin/jobs/', {
+            method: 'PATCH', headers: authHeaders,
+            body: JSON.stringify({ id, title, instruction })
+          });
+          if (!r.ok) throw new Error('Patch failed');
+          alert('Job updated');
+        } else {
+          /* POST (add) */
+          const r = await fetch('http://127.0.0.1:8000/admin/jobs/create/', {
+            method: 'POST', headers: authHeaders,
+            body: JSON.stringify({ title, instruction })
+          });
+          if (!r.ok) throw new Error('Add failed');
+          alert('Job added');
+        }
+        resetJobForm();
+        fetchJobs();
+      } catch (err) { alert('Error: ' + err.message) }
+    });
+
+    function startEditJob(id, title, instruction) {
+      editMode = true;
+      document.getElementById('jobId').value = id;
+      document.getElementById('jobTitle').value = title;
+      document.getElementById('jobInstructions').value = instruction;
+      document.getElementById('jobSubmitBtn').textContent = 'Update Job';
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+      document.getElementById('jobTitle').focus();
     }
-  }
 
-  const sidebar = document.getElementById('sidebar');
-  const hamburgerBtn = document.getElementById('hamburgerBtn');
+    document.getElementById('cancelEditBtn').addEventListener('click', resetJobForm);
 
-  function toggleSidebar(open) {
-    if (open === undefined) {
-      sidebar.classList.toggle('open');
-    } else if(open) {
-      sidebar.classList.add('open');
-    } else {
-      sidebar.classList.remove('open');
+    function resetJobForm() {
+      editMode = false;
+      document.getElementById('jobForm').reset();
+      document.getElementById('jobId').value = '';
+      document.getElementById('jobSubmitBtn').textContent = 'Add Job';
+      document.getElementById('cancelEditBtn').style.display = 'none';
     }
-  }
 
-  hamburgerBtn.addEventListener('click', () => {
-    toggleSidebar();
-  });
+    /* ---------------- Sidebar mobile ---------------- */
+    const sidebar = document.getElementById('sidebar'), hamburger = document.getElementById('hamburgerBtn');
+    function toggleSidebar(show) { show ? sidebar.classList.add('open') : sidebar.classList.remove('open') }
+    hamburger.addEventListener('click', () => sidebar.classList.toggle('open'));
+    window.addEventListener('click', e => {
+      if (window.innerWidth > 768) return;
+      if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) toggleSidebar(false);
+    });
 
-  // Close sidebar if window resized to desktop
-  window.addEventListener('resize', () => {
-    if(window.innerWidth > 768) {
-      toggleSidebar(false);
-    }
-  });
-
-  // Show dashboard by default
-  showSection('dashboard');
-</script>
-
+    /* ---------------- init ---------------- */
+    showSection('dashboard');
+  </script>
 </body>
+
 </html>
-  

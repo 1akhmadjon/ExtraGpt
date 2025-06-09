@@ -1,13 +1,14 @@
-/* Reset and base layout */
+/* Base layout */
 .chat-wrapper {
   display: flex;
   height: 100vh;
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #0f0f0f;
+  position: relative;
 }
 
-/* Sidebar (Chat List) */
+/* Sidebar */
 .sidebar-chatlist {
   width: 280px;
   background: #1a1a1a;
@@ -15,9 +16,34 @@
   display: flex;
   flex-direction: column;
   padding: 16px;
+  transition: transform 0.3s ease;
+  z-index: 10;
+  position: relative;
 }
 
-/* Bot Dropdown */
+/* Sidebar toggle button */
+.sidebar-toggle {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  background: #3b82f6;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 20;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar-toggle:hover {
+  background: #2563eb;
+}
+
+/* Bot dropdown */
 #botSelect {
   background: #262626;
   color: #e5e5e5;
@@ -30,6 +56,7 @@
   font-weight: 500;
   transition: all 0.2s ease;
   cursor: pointer;
+  width: 100%;
 }
 
 #botSelect:hover {
@@ -54,6 +81,8 @@
   margin-bottom: 4px;
   cursor: pointer;
   transition: background-color 0.15s ease;
+  color: #f5f5f5;
+  font-size: 14px;
 }
 
 .chat-item:hover {
@@ -87,12 +116,14 @@
   margin-top: 4px;
 }
 
-/* Chat Main (Messages Area) */
+/* Chat Main */
 .chat-main {
   flex: 1;
   background: #0f0f0f;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  min-width: 0; /* Important for flex shrinking */
 }
 
 /* Chat Header */
@@ -107,6 +138,8 @@
   border-bottom: 1px solid #2a2a2a;
   user-select: none;
   gap: 12px;
+  min-height: 68px;
+  flex-shrink: 0;
 }
 
 .profile-pic {
@@ -132,18 +165,26 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
+  min-width: 0;
+  flex: 1;
 }
 
 .header-fullname {
   font-weight: 600;
   font-size: 16px;
   color: #f5f5f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-username {
   font-size: 13px;
   color: #a3a3a3;
   font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Messages */
@@ -154,6 +195,7 @@
   gap: 12px;
   overflow-y: auto;
   padding: 24px;
+  min-height: 0; /* Important for proper scrolling */
 }
 
 .message {
@@ -165,6 +207,22 @@
   word-break: break-word;
   opacity: 0;
   animation: fadeInUp 0.3s ease forwards;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.message.user {
+  align-self: flex-end;
+  background: #3b82f6;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.message.ai {
+  align-self: flex-start;
+  background: #1a1a1a;
+  color: #e5e5e5;
+  border-bottom-left-radius: 4px;
 }
 
 @keyframes fadeInUp {
@@ -176,20 +234,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.message.user {
-  align-self: flex-end;
-  background: #3b82f6;
-  color: white;
-  border-bottom-right-radius: 4px;
-}
-
-.message.bot {
-  align-self: flex-start;
-  background: #1a1a1a;
-  color: #e5e5e5;
-  border-bottom-left-radius: 4px;
 }
 
 /* Scrollbars */
@@ -224,83 +268,149 @@
   font-weight: 400;
 }
 
-/* Hover micro-interactions */
-.chat-item {
-  position: relative;
-}
-
-.chat-item::before {
-  content: '';
-  position: absolute;
+/* Mobile overlay */
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
   left: 0;
-  top: 50%;
-  width: 0;
-  height: 0;
-  background: #3b82f6;
-  border-radius: 2px;
-  transition: all 0.2s ease;
-  transform: translateY(-50%);
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 5;
 }
 
-.chat-item:hover::before {
-  width: 3px;
-  height: 20px;
+.mobile-overlay.active {
+  display: block;
 }
 
-.message:hover {
-  transform: translateY(-1px);
-  transition: transform 0.2s ease;
-}
-
-/* Subtle focus states */
-.chat-item:focus {
-  outline: 2px solid #3b82f6;
-  outline-offset: -2px;
-}
-
-/* Responsive */
+/* Responsive Design */
 @media (max-width: 768px) {
   .chat-wrapper {
-    flex-direction: column;
+    flex-direction: row; /* Keep as row for proper mobile layout */
+    position: relative;
+  }
+
+  .sidebar-toggle {
+    display: block;
   }
 
   .sidebar-chatlist {
-    width: 100%;
-    height: 40vh;
-    border-right: none;
-    border-bottom: 1px solid #2a2a2a;
-    padding: 12px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 300px;
+    max-width: 80vw;
+    height: 100vh;
+    transform: translateX(-100%);
+    z-index: 15;
+    border-right: 1px solid #2a2a2a;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .sidebar-chatlist.visible {
+    transform: translateX(0);
   }
 
   .chat-main {
-    height: 60vh;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .chat-user-header {
+    padding: 12px 16px 12px 60px; /* Add left padding for toggle button */
+    min-height: 60px;
   }
 
   .chat-messages {
     padding: 16px;
-  }
-
-  .chat-user-header {
-    padding: 12px 16px;
+    padding-bottom: 20px;
   }
 
   .message {
     max-width: 85%;
     font-size: 14px;
   }
+
+  .profile-pic {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .header-fullname {
+    font-size: 15px;
+  }
+
+  .header-username {
+    font-size: 12px;
+  }
 }
 
 @media (max-width: 480px) {
   .sidebar-chatlist {
-    width: 100%;
+    width: 280px;
+    max-width: 85vw;
   }
   
   .chat-item {
     padding: 10px;
+    font-size: 13px;
   }
   
   .message {
     max-width: 90%;
     padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .chat-user-header {
+    padding: 10px 14px 10px 55px;
+    min-height: 56px;
+  }
+
+  .profile-pic {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .header-fullname {
+    font-size: 14px;
+  }
+
+  .header-username {
+    font-size: 11px;
+  }
+
+  .chat-messages {
+    padding: 12px;
+  }
+
+  #botSelect {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .sidebar-toggle {
+    top: 10px;
+    left: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}
+
+/* Landscape mobile adjustments */
+@media (max-width: 768px) and (orientation: landscape) {
+  .chat-messages {
+    padding: 12px 16px;
+  }
+  
+  .message {
+    max-width: 80%;
+  }
+  
+  .sidebar-chatlist {
+    max-width: 70vw;
   }
 }

@@ -1,0 +1,4 @@
+[2025-06-09 17:00:09.215642+00:00] USER: hi
+[2025-06-09 17:00:09.215682+00:00] AI (gpt-4): Hello! How can I assist you today?
+[2025-06-09 17:00:19.858350+00:00] USER: which model are you
+[2025-06-09 17:00:19.858387+00:00] AI (gpt-4): I'm an AI developed by OpenAI called GPT-3. I don't have a specific model number, but I'm based on the third generation of the Generative Pretrained Transformer models.
