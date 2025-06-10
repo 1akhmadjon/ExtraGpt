@@ -26,6 +26,20 @@
   .card h3{margin:0 0 10px;color:#ccc;font-weight:400}
   .card p{margin:0;font-size:1.8em;color:#fff}
 
+  /* ---------- search ---------- */
+  .search-container{margin-bottom:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .search-input{
+    background:#2a2a2a;color:#e0e0e0;border:1px solid #444;border-radius:4px;
+    padding:8px 12px;font-size:14px;min-width:200px;
+  }
+  .search-input::placeholder{color:#888}
+  .search-clear{
+    padding:8px 12px;background:#666;color:#fff;border:none;border-radius:4px;
+    cursor:pointer;font-size:14px;
+  }
+  .search-clear:hover{background:#777}
+  .search-stats{color:#888;font-size:14px;margin-left:auto}
+
   /* ---------- tables ---------- */
   .table-wrapper{max-height:70vh;overflow-y:auto;margin-top:10px}
   table{width:100%;border-collapse:collapse;background:#1e1e1e;color:#e0e0e0;box-shadow:0 0 5px #000}
@@ -34,6 +48,7 @@
   tr:nth-child(even){background:#1b1b1b}
   .clickable-row{cursor:pointer;transition:background .2s}
   .clickable-row:hover{background:#2a2a2a !important}
+  .no-results{text-align:center;color:#888;font-style:italic}
 
   /* ---------- inputs / textarea ---------- */
   input[type="text"],textarea{
@@ -64,6 +79,8 @@
     .sidebar.open{transform:translateX(0)}
     .main{padding:60px 20px 20px}
     .hamburger{display:flex;background:#1f1f1f;padding:5px;border-radius:4px;box-shadow:0 0 5px rgba(0,0,0,.4)}
+    .search-container{flex-direction:column;align-items:stretch}
+    .search-stats{margin-left:0;margin-top:5px}
   }
 </style>
 </head>
@@ -89,23 +106,37 @@
         <h1>Dashboard</h1>
         <div class="cards">
           <div class="card"><h3>Total Users</h3><p id="totalUsers">-</p></div>
-          <div class="card"><h3>Users Today</h3><p id="usersToday">-</p></div>
-          <div class="card"><h3>Total Bots</h3><p id="totalBots">-</p></div>
-          <div class="card"><h3>Total Conversations</h3><p id="totalConversations">-</p></div>
-          <div class="card"><h3>Token Spending</h3><p id="tokenSpending">-</p></div>
+          
+          <div class="card"><h3>Total Bots</h3><p id="yourBots">-</p></div>
+          <div class="card"><h3>Conversations</h3><p id="conversations">-</p></div>
+          <div class="card"><h3>Total Spending</h3><p id="totalSpending">-</p></div>
+          <div class="card"><h3>API Usage</h3><p id="apiUsage">-</p></div>
         </div>
       </section>
       
       <section id="usersSection" style="display:none;">
         <h1>Users</h1>
+        
+        <div class="search-container">
+          <input 
+            type="text" 
+            id="userSearchInput" 
+            class="search-input" 
+            placeholder="Search users by name, email, or ID..."
+            autocomplete="off"
+          >
+          <button id="clearSearchBtn" class="search-clear" style="display:none;">Clear</button>
+          <div id="searchStats" class="search-stats"></div>
+        </div>
+        
         <button onclick="fetchUsers()">Reload Users</button>
         <div class="table-wrapper">
           <table>
-            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Created At</th></tr></thead>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Created At</th><th>Actions</th></tr></thead>
             <tbody id="usersTableBody"></tbody>
           </table>
         </div>
-        <p style="color:#888;margin-top:10px;font-size:14px;">Click on any user row to view their bots</p>
+        <p style="color:#888;margin-top:10px;font-size:14px;">Click on any user row (except actions) to view their bots</p>
       </section>
 
       <section id="userBotsSection" style="display:none;">
@@ -184,6 +215,8 @@ const authHeadersBase = {"Authorization":`Bearer ${token}`};
 let editMode = false;
 let currentUserId = null;
 let currentUserName = '';
+let allUsers = []; // Store all users for search functionality
+let filteredUsers = []; // Store filtered users
 
 /* ---------- CSRF token utility ---------- */
 function getCSRFToken() {
@@ -252,12 +285,98 @@ function showSection(section){
 /* ---------- dashboard ---------- */
 async function loadDashboard(){
   try{
-    const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/dashboard-stats/');
+    const r = await fetchWithCSRF('http://127.0.0.1:8000/api/dashboard/');
     if(!r.ok) throw new Error();
     const d = await r.json();
-    ['totalUsers','usersToday','totalBots','totalConversations','tokenSpending']
-      .forEach(k=>document.getElementById(k).textContent=d[k]??'-');
-  }catch(e){alert('Dashboard load error');}
+    
+    // Update dashboard cards with new data structure
+    document.getElementById('totalUsers').textContent = d.total_users ?? '-';
+    
+    document.getElementById('yourBots').textContent = d.total_bots ?? '-';
+    document.getElementById('conversations').textContent = d.total_conversations ?? '-';
+    document.getElementById('totalSpending').textContent = d.total_spending ?? '-';
+    document.getElementById('apiUsage').textContent = d.total_token_usage ?? '-';
+    
+  }catch(e){
+    console.error('Dashboard load error:', e);
+    alert('Dashboard load error');
+  }
+}
+
+/* ---------- user search functionality ---------- */
+function initUserSearch() {
+  const searchInput = document.getElementById('userSearchInput');
+  const clearBtn = document.getElementById('clearSearchBtn');
+  const searchStats = document.getElementById('searchStats');
+  
+  searchInput.addEventListener('input', (e) => {
+    const query = e.target.value.trim().toLowerCase();
+    
+    if (query === '') {
+      // Show all users
+      filteredUsers = [...allUsers];
+      clearBtn.style.display = 'none';
+    } else {
+      // Filter users
+      filteredUsers = allUsers.filter(user => {
+        const name = (user.name || '').toLowerCase();
+        const email = (user.email || '').toLowerCase();
+        const id = user.id.toString();
+        
+        return name.includes(query) || 
+               email.includes(query) || 
+               id.includes(query);
+      });
+      clearBtn.style.display = 'inline-block';
+    }
+    
+    renderUsers(filteredUsers);
+    updateSearchStats(query, filteredUsers.length, allUsers.length);
+  });
+  
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    filteredUsers = [...allUsers];
+    renderUsers(filteredUsers);
+    clearBtn.style.display = 'none';
+    updateSearchStats('', allUsers.length, allUsers.length);
+    searchInput.focus();
+  });
+}
+
+function updateSearchStats(query, filteredCount, totalCount) {
+  const searchStats = document.getElementById('searchStats');
+  
+  if (query === '') {
+    searchStats.textContent = `Showing ${totalCount} user${totalCount !== 1 ? 's' : ''}`;
+  } else {
+    searchStats.textContent = `Found ${filteredCount} of ${totalCount} user${totalCount !== 1 ? 's' : ''}`;
+  }
+}
+
+function renderUsers(users) {
+  const tb = document.getElementById('usersTableBody');
+  tb.innerHTML = '';
+  
+  if (users.length === 0) {
+    tb.insertAdjacentHTML('beforeend', `
+      <tr><td colspan="5" class="no-results">No users found</td></tr>
+    `);
+    return;
+  }
+  
+  users.forEach(u => {
+    tb.insertAdjacentHTML('beforeend',`
+      <tr id="user-row-${u.id}">
+        <td class="clickable-row" onclick="viewUserBots(${u.id}, '${escapeQuotes(u.name || 'Unknown User')}')">${u.id}</td>
+        <td class="clickable-row" onclick="viewUserBots(${u.id}, '${escapeQuotes(u.name || 'Unknown User')}')">${u.name??'-'}</td>
+        <td class="clickable-row" onclick="viewUserBots(${u.id}, '${escapeQuotes(u.name || 'Unknown User')}')">${u.email??'-'}</td>
+        <td class="clickable-row" onclick="viewUserBots(${u.id}, '${escapeQuotes(u.name || 'Unknown User')}')">${new Date(u.created_at).toLocaleString()}</td>
+        <td>
+          <button class="btn btn-del" onclick="deleteUser(${u.id}, '${escapeQuotes(u.name || 'Unknown User')}')">Delete</button>
+        </td>
+      </tr>`);
+  });
 }
 
 /* ---------- users ---------- */
@@ -265,18 +384,61 @@ async function fetchUsers(){
   try{
     const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/users/');
     if(!r.ok) throw new Error();
-    const data = await r.json(), tb = document.getElementById('usersTableBody');
-    tb.innerHTML = '';
-    data.forEach(u=>{
-      tb.insertAdjacentHTML('beforeend',`
-        <tr class="clickable-row" onclick="viewUserBots(${u.id}, '${escapeQuotes(u.name || 'Unknown User')}')">
-          <td>${u.id}</td>
-          <td>${u.name??'-'}</td>
-          <td>${u.email??'-'}</td>
-          <td>${new Date(u.created_at).toLocaleString()}</td>
-        </tr>`);
+    const data = await r.json();
+    
+    // Store all users for search functionality
+    allUsers = data;
+    filteredUsers = [...allUsers];
+    
+    renderUsers(filteredUsers);
+    updateSearchStats('', allUsers.length, allUsers.length);
+    
+    // Reset search input when fetching new data
+    const searchInput = document.getElementById('userSearchInput');
+    searchInput.value = '';
+    document.getElementById('clearSearchBtn').style.display = 'none';
+    
+  }catch(e){
+    console.error('Users load error:', e);
+    alert('Users load error');
+  }
+}
+
+/* ---------- delete user ---------- */
+async function deleteUser(userId, userName) {
+  if (!confirm(`Are you sure you want to delete user "${userName}" (ID: ${userId})?\n\nThis action cannot be undone and will also delete all their bots and data.`)) {
+    return;
+  }
+  
+  try {
+    const r = await fetchWithCSRF(`http://127.0.0.1:8000/admin/users/${userId}/delete/`, {
+      method: 'DELETE'
     });
-  }catch(e){alert('Users load error');}
+    
+    if (!r.ok) {
+      const errorData = await r.json().catch(() => ({}));
+      throw new Error(errorData.error || `Failed to delete user (Status: ${r.status})`);
+    }
+    
+    // Remove from allUsers and filteredUsers arrays
+    allUsers = allUsers.filter(user => user.id !== userId);
+    filteredUsers = filteredUsers.filter(user => user.id !== userId);
+    
+    // Re-render users and update stats
+    renderUsers(filteredUsers);
+    const searchQuery = document.getElementById('userSearchInput').value.trim();
+    updateSearchStats(searchQuery, filteredUsers.length, allUsers.length);
+    
+    alert(`User "${userName}" has been successfully deleted.`);
+    
+    // Refresh dashboard stats to reflect the change
+    if (document.getElementById('dashboardSection').style.display !== 'none') {
+      loadDashboard();
+    }
+    
+  } catch(e) {
+    alert(`Error deleting user: ${e.message}`);
+  }
 }
 
 /* ---------- user bots ---------- */
@@ -519,7 +681,10 @@ window.addEventListener('click', e=>{
 });
 
 /* ---------- init ---------- */
-showSection('dashboard');
+document.addEventListener('DOMContentLoaded', () => {
+  initUserSearch();
+  showSection('dashboard');
+});
 </script>
 
 </body>

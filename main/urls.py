@@ -26,13 +26,13 @@ from rest_framework_simplejwt.views import (
 urlpatterns = [
     # 🏠 Bosh sahifa
     path('', home_view, name='home'),
-    path('api/dashboard/', DashboardAPIView.as_view(), name='dashboard'),
+    path('api/dashboard/', DashboardAdminAPIView.as_view(), name='dashboard'),
 
     # ADMIN Apilari
     path("admin/dashboard/", DashboardAdminAPIView.as_view(), name="admin-dashboard"),
     path('admin/users/', UserListForAdminAPIView.as_view()),
     path('admin/users/<int:user_id>/update/', UpdateUserByAdminAPIView.as_view()),
-    path("api/users/<int:user_id>/delete/", DeleteUserByAdminAPIView.as_view(), name="delete-user"),
+    path("admin/users/<int:user_id>/delete/", DeleteUserByAdminAPIView.as_view(), name="delete-user"),
     path('admin/users/<int:user_id>/bots/', UserBotsAPIView.as_view()),
     path('admin/bots/<int:bot_id>/update/', UpdateBotByAdminAPIView.as_view()),
     path('admin/jobs/create/', JobCreateAPIView.as_view()),   # POST - yangi job yaratish
