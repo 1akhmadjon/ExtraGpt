@@ -1,3 +1,4 @@
+from django.db.models import Sum
 from django.shortcuts import render, redirect
 import requests
 import os
@@ -14,7 +15,7 @@ from django.contrib.auth import get_user_model, authenticate
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from main.models import User, TelegramBot, Job
+from main.models import User, TelegramBot, Job, TelegramConversation
 from main.utils import IsAdminPermission
 
 
@@ -49,6 +50,45 @@ class UpdateUserByAdminAPIView(APIView):
         user.save()
         return Response({"message": "Foydalanuvchi muvaffaqiyatli yangilandi"}, status=200)
 
+
+
+class DashboardAdminAPIView(APIView):
+    permission_classes = [IsAdminPermission]
+
+    def get(self, request):
+        total_users = User.objects.filter(is_admin=False).count()
+        total_bots = TelegramBot.objects.count()
+
+        # Har bir chat_id unikal bo‘lishi uchun
+        total_conversations = TelegramConversation.objects.values('chat_id').distinct().count()
+
+        total_token_usage = TelegramBot.objects.aggregate(
+            total=Sum('token_usage')
+        )['total'] or 0
+
+        total_spending = round(total_token_usage * 0.02, 2)
+
+        return Response({
+            "total_users": total_users,
+            "total_bots": total_bots,
+            "total_conversations": total_conversations,
+            "total_token_usage": total_token_usage,
+            "total_spending": total_spending
+        })
+
+
+
+class DeleteUserByAdminAPIView(APIView):
+    permission_classes = [IsAdminPermission]
+
+    def delete(self, request, user_id):
+        try:
+            user = User.objects.get(id=user_id, is_admin=False)
+        except User.DoesNotExist:
+            return Response({"error": "Foydalanuvchi topilmadi"}, status=404)
+
+        user.delete()
+        return Response({"message": "Foydalanuvchi muvaffaqiyatli o‘chirildi"}, status=200)
 
 
 
