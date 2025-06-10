@@ -26,7 +26,7 @@ from rest_framework_simplejwt.views import (
 urlpatterns = [
     # 🏠 Bosh sahifa
     path('', home_view, name='home'),
-    path('api/dashboard/', DashboardAdminAPIView.as_view(), name='dashboard'),
+    path('api/dashboard/', DashboardAPIView.as_view(), name='dashboard'),
 
     # ADMIN Apilari
     path("admin/dashboard/", DashboardAdminAPIView.as_view(), name="admin-dashboard"),
