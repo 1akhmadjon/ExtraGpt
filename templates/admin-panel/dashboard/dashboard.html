@@ -1,307 +1,158 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Responsive Admin Panel</title>
-  <style>
-    * {
-      box-sizing: border-box
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Responsive Admin Panel</title>
+<style>
+  /* ---------- base ---------- */
+  *{box-sizing:border-box}
+  body,html{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;background:#121212;color:#e0e0e0}
+  .container{display:flex;height:100vh}
 
-    body,
-    html {
-      margin: 0;
-      height: 100%;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #121212;
-      color: #e0e0e0
-    }
+  /* ---------- sidebar ---------- */
+  .sidebar{width:220px;background:#1f1f1f;display:flex;flex-direction:column;transition:transform .3s}
+  .sidebar h2{padding:20px;margin:0;border-bottom:1px solid #333;font-weight:400}
+  .sidebar nav button{width:100%;padding:15px 20px;border:0;background:none;color:#e0e0e0;text-align:left;font-size:16px;border-bottom:1px solid #333;cursor:pointer;transition:background .3s}
+  .sidebar nav button:hover,.sidebar nav button.active{background:#333}
 
-    .container {
-      display: flex;
-      height: 100vh
-    }
+  /* ---------- main ---------- */
+  .main{flex-grow:1;padding:20px;overflow-y:auto;background:#121212}
+  h1{margin-top:0;color:#fff}
 
-    /* sidebar */
-    .sidebar {
-      width: 220px;
-      background: #1f1f1f;
-      display: flex;
-      flex-direction: column;
-      transition: transform .3s
-    }
+  /* cards */
+  .cards{display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap}
+  .card{flex:1 1 180px;background:#1e1e1e;padding:20px;border-radius:6px;box-shadow:0 0 5px #000;text-align:center}
+  .card h3{margin:0 0 10px;color:#ccc;font-weight:400}
+  .card p{margin:0;font-size:1.8em;color:#fff}
 
-    .sidebar h2 {
-      padding: 20px;
-      margin: 0;
-      border-bottom: 1px solid #333;
-      font-weight: 400
-    }
+  /* ---------- tables ---------- */
+  .table-wrapper{max-height:70vh;overflow-y:auto;margin-top:10px}
+  table{width:100%;border-collapse:collapse;background:#1e1e1e;color:#e0e0e0;box-shadow:0 0 5px #000}
+  th,td{padding:10px;border:1px solid #333}
+  th{background:#2a2a2a;text-align:left}
+  tr:nth-child(even){background:#1b1b1b}
+  .clickable-row{cursor:pointer;transition:background .2s}
+  .clickable-row:hover{background:#2a2a2a !important}
 
-    .sidebar nav button {
-      width: 100%;
-      padding: 15px 20px;
-      border: 0;
-      background: none;
-      color: #e0e0e0;
-      text-align: left;
-      font-size: 16px;
-      border-bottom: 1px solid #333;
-      cursor: pointer;
-      transition: background .3s
-    }
+  /* ---------- inputs / textarea ---------- */
+  input[type="text"],textarea{
+    background:#2a2a2a;color:#e0e0e0;border:1px solid #444;border-radius:4px;
+  }
+  input::placeholder,textarea::placeholder{color:#888}
 
-    .sidebar nav button:hover,
-    .sidebar nav button.active {
-      background: #333
-    }
+  /* ---------- buttons ---------- */
+  button{padding:6px 12px;border:1px solid #555;border-radius:4px;background:#3b3b3b;color:#f0f0f0;cursor:pointer}
+  button:hover{background:#4a4a4a}
+  .btn{padding:6px 10px;border:0;border-radius:4px}
+  .btn-edit{background:#0066ff;color:#fff}
+  .btn-edit:hover{background:#3385ff}
+  .btn-del{background:#c0392b;color:#fff}
+  .btn-del:hover{background:#e74c3c}
+  .btn-cancel{background:#444;color:#fff;margin-left:8px}
+  .btn-cancel:hover{background:#5a5a5a}
+  .btn-back{background:#666;color:#fff;margin-bottom:15px}
+  .btn-back:hover{background:#777}
 
-    /* main */
-    .main {
-      flex-grow: 1;
-      padding: 20px;
-      overflow-y: auto;
-      background: #121212
-    }
+  /* ---------- hamburger (mobile) ---------- */
+  .hamburger{display:none;position:fixed;top:15px;left:15px;width:30px;height:25px;z-index:1001;cursor:pointer;flex-direction:column;justify-content:space-between}
+  .hamburger div{height:4px;background:#fff;border-radius:2px}
 
-    h1 {
-      margin-top: 0;
-      color: #fff
-    }
-
-    /* cards */
-    .cards {
-      display: flex;
-      gap: 15px;
-      margin-bottom: 20px;
-      flex-wrap: wrap
-    }
-
-    .card {
-      flex: 1 1 180px;
-      background: #1e1e1e;
-      padding: 20px;
-      border-radius: 6px;
-      box-shadow: 0 0 5px #000;
-      text-align: center
-    }
-
-    .card h3 {
-      margin: 0 0 10px;
-      color: #ccc;
-      font-weight: 400
-    }
-
-    .card p {
-      margin: 0;
-      font-size: 1.8em;
-      color: #fff
-    }
-
-    /* tables */
-    .table-wrapper {
-      max-height: 70vh;
-      overflow-y: auto;
-      margin-top: 10px
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #1e1e1e;
-      color: #e0e0e0;
-      box-shadow: 0 0 5px #000
-    }
-
-    th,
-    td {
-      padding: 10px;
-      border: 1px solid #333
-    }
-
-    th {
-      background: #2a2a2a;
-      text-align: left
-    }
-
-    tr:nth-child(even) {
-      background: #1b1b1b
-    }
-
-    /* hamburger */
-    .hamburger {
-      display: none;
-      position: fixed;
-      top: 15px;
-      left: 15px;
-      width: 30px;
-      height: 25px;
-      z-index: 1001;
-      cursor: pointer;
-      flex-direction: column;
-      justify-content: space-between
-    }
-
-    .hamburger div {
-      height: 4px;
-      background: #fff;
-      border-radius: 2px
-    }
-
-    @media(max-width:768px) {
-      .container {
-        flex-direction: column
-      }
-
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 100%;
-        transform: translateX(-100%);
-        box-shadow: 2px 0 5px rgba(0, 0, 0, .5)
-      }
-
-      .sidebar.open {
-        transform: translateX(0)
-      }
-
-      .main {
-        padding: 60px 20px 20px
-      }
-
-      .hamburger {
-        display: flex;
-        background: #1f1f1f;
-        padding: 5px;
-        border-radius: 4px;
-        box-shadow: 0 0 5px rgba(0, 0, 0, .4)
-      }
-    }
-
-    /* buttons */
-    .btn {
-      padding: 6px 10px;
-      border: 0;
-      border-radius: 4px;
-      cursor: pointer
-    }
-
-    .btn-edit {
-      background: #0066ff;
-      color: #fff
-    }
-
-    .btn-cancel {
-      background: #444;
-      color: #fff;
-      margin-left: 8px
-    }
-
-    input[type="text"],
-    textarea {
-      background-color: #2a2a2a;
-      color: #e0e0e0;
-      border: 1px solid #444;
-      border-radius: 4px;
-    }
-
-    input[type="text"]::placeholder,
-    textarea::placeholder {
-      color: #888;
-    }
-
-    button {
-      background-color: #3b3b3b;
-      color: #f0f0f0;
-      border: 1px solid #555;
-      border-radius: 4px;
-      padding: 6px 12px;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background-color: #4a4a4a;
-    }
-  </style>
+  @media(max-width:768px){
+    .container{flex-direction:column}
+    .sidebar{position:fixed;top:0;left:0;height:100%;transform:translateX(-100%);box-shadow:2px 0 5px rgba(0,0,0,.5)}
+    .sidebar.open{transform:translateX(0)}
+    .main{padding:60px 20px 20px}
+    .hamburger{display:flex;background:#1f1f1f;padding:5px;border-radius:4px;box-shadow:0 0 5px rgba(0,0,0,.4)}
+  }
+</style>
 </head>
-
 <body>
 
-  <!-- hamburger -->
-  <div class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar" role="button" tabindex="0">
-    <div></div>
-    <div></div>
-    <div></div>
-  </div>
+<!-- hamburger -->
+<div class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar"><div></div><div></div><div></div></div>
 
-  <div class="container">
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-      <h2>ExtraGPT</h2>
-      <nav>
-        <button id="dashboardBtn" class="active" onclick="showSection('dashboard')">Dashboard</button>
-        <button id="usersBtn" onclick="showSection('users')">Users</button>
-        <button id="jobsBtn" onclick="showSection('jobs')">Jobs</button>
-      </nav>
-    </aside>
+<div class="container">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <h2>Admin Panel</h2>
+    <nav>
+      <button id="dashboardBtn" class="active" onclick="showSection('dashboard')">Dashboard</button>
+      <button id="usersBtn" onclick="showSection('users')">Users</button>
+      <button id="jobsBtn"  onclick="showSection('jobs')">Jobs</button>
+    </nav>
+  </aside>
 
-    <!-- MAIN -->
-    <main class="main" id="mainContent">
-
-      <!-- Dashboard -->
+  <!-- MAIN -->
+   <main class="main" id="mainContent">
       <section id="dashboardSection">
         <h1>Dashboard</h1>
         <div class="cards">
-          <div class="card">
-            <h3>Total Users</h3>
-            <p id="totalUsers">-</p>
-          </div>
-          <div class="card">
-            <h3>Users Today</h3>
-            <p id="usersToday">-</p>
-          </div>
-          <div class="card">
-            <h3>Total Bots</h3>
-            <p id="totalBots">-</p>
-          </div>
-          <div class="card">
-            <h3>Total Conversations</h3>
-            <p id="totalConversations">-</p>
-          </div>
-          <div class="card">
-            <h3>Token Spending</h3>
-            <p id="tokenSpending">-</p>
-          </div>
+          <div class="card"><h3>Total Users</h3><p id="totalUsers">-</p></div>
+          <div class="card"><h3>Users Today</h3><p id="usersToday">-</p></div>
+          <div class="card"><h3>Total Bots</h3><p id="totalBots">-</p></div>
+          <div class="card"><h3>Total Conversations</h3><p id="totalConversations">-</p></div>
+          <div class="card"><h3>Token Spending</h3><p id="tokenSpending">-</p></div>
         </div>
       </section>
-
-      <!-- Users -->
+      
       <section id="usersSection" style="display:none;">
         <h1>Users</h1>
         <button onclick="fetchUsers()">Reload Users</button>
         <div class="table-wrapper">
           <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Created At</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Created At</th></tr></thead>
             <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+        <p style="color:#888;margin-top:10px;font-size:14px;">Click on any user row to view their bots</p>
+      </section>
+
+      <section id="userBotsSection" style="display:none;">
+        <button class="btn btn-back" onclick="showSection('users')">← Back to Users</button>
+        <h1 id="userBotsTitle">User Bots</h1>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Bot ID</th><th>Bot Name</th><th>Token</th><th>Delay (sec)</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="userBotsTableBody"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- Jobs -->
+      <section id="botEditSection" style="display:none;">
+        <button class="btn btn-back" onclick="goBackFromBotEdit()">← Back to User Bots</button>
+        <h1 id="botEditTitle">Edit Bot</h1>
+        <form id="botEditForm" style="margin-bottom:20px;">
+          <input type="hidden" id="botId">
+          <div>
+            <label for="botName">Bot Name:</label><br>
+            <input id="botName" type="text" required style="width:100%;padding:8px;margin-top:4px;">
+          </div>
+          <div style="margin-top:12px;">
+            <label for="botToken">Bot Token:</label><br>
+            <input id="botToken" type="text" required style="width:100%;padding:8px;margin-top:4px;">
+          </div>
+          <div style="margin-top:12px;">
+            <label for="botPrompt">Bot Prompt:</label><br>
+            <textarea id="botPrompt" rows="4" required style="width:100%;padding:8px;margin-top:4px;"></textarea>
+          </div>
+          <div style="margin-top:12px;">
+            <label for="responseDelay">Response Delay (seconds):</label><br>
+            <input id="responseDelay" type="number" min="0" max="300" required style="width:100%;padding:8px;margin-top:4px;">
+          </div>
+          <div style="margin-top:12px;">
+            <label>
+              <input id="isPaused" type="checkbox" style="margin-right:8px;">
+              Bot is paused
+            </label>
+          </div>
+          <button type="submit" style="margin-top:12px;">Update Bot</button>
+          <button type="button" class="btn btn-cancel" onclick="goBackFromBotEdit()">Cancel</button>
+        </form>
+      </section>
+      
       <section id="jobsSection" style="display:none;">
         <h1>Jobs</h1>
-
-        <!-- Job Form (Add / Edit) -->
         <form id="jobForm" style="margin-bottom:20px;">
           <input type="hidden" id="jobId">
           <div>
@@ -312,157 +163,364 @@
             <label for="jobInstructions">Instructions:</label><br>
             <textarea id="jobInstructions" rows="4" required style="width:100%;padding:8px;margin-top:4px;"></textarea>
           </div>
-          <button id="jobSubmitBtn" type="submit" style="margin-top:12px;padding:10px 16px;">Add Job</button>
+          <button id="jobSubmitBtn" type="submit" style="margin-top:12px;">Add Job</button>
           <button id="cancelEditBtn" type="button" class="btn btn-cancel" style="display:none;">Cancel Edit</button>
         </form>
-
         <button onclick="fetchJobs()">Reload Jobs</button>
         <div class="table-wrapper" style="margin-top:12px;">
           <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Title</th>
-                <th>Instructions</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ID</th><th>Title</th><th>Instructions</th><th>Actions</th></tr></thead>
             <tbody id="jobsTableBody"></tbody>
           </table>
         </div>
       </section>
-
     </main>
-  </div>
+</div>
 
-  <script>
-    /* ----------------- globals & helpers ----------------- */
-    const token = localStorage.getItem('token') || '';
-    const authHeaders = { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" };
-    let editMode = false;   // false = add, true = edit
+<script>
+/* ---------- globals ---------- */
+const token = localStorage.getItem('token') || '';
+const authHeadersBase = {"Authorization":`Bearer ${token}`};
+let editMode = false;
+let currentUserId = null;
+let currentUserName = '';
 
-    /* ---------------- Section navigation ---------------- */
-    function showSection(section) {
-      ['dashboardSection', 'usersSection', 'jobsSection'].forEach(id => document.getElementById(id).style.display = 'none');
-      ['dashboardBtn', 'usersBtn', 'jobsBtn'].forEach(id => document.getElementById(id).classList.remove('active'));
-      document.getElementById(section + 'Section').style.display = 'block';
-      document.getElementById(section + 'Btn').classList.add('active');
-      if (section === 'dashboard') loadDashboard();
-      if (section === 'users') fetchUsers();
-      if (section === 'jobs') fetchJobs();
-      if (window.innerWidth <= 768) toggleSidebar(false);
+/* ---------- CSRF token utility ---------- */
+function getCSRFToken() {
+  // Try to get from meta tag first (more reliable)
+  const metaToken = document.querySelector('meta[name="csrf-token"]');
+  if (metaToken) {
+    return metaToken.getAttribute('content');
+  }
+  
+  // Fallback to cookie
+  const cookies = document.cookie ? document.cookie.split('; ') : [];
+  for (let i = 0; i < cookies.length; i++) {
+    const cookie = cookies[i];
+    if (cookie.startsWith('csrftoken=')) {
+      return decodeURIComponent(cookie.substring(10));
     }
+  }
+  return null;
+}
 
-    /* ---------------- Dashboard ---------------- */
-    async function loadDashboard() {
-      try {
-        const r = await fetch('http://127.0.0.1:8000/admin/dashboard-stats/', { headers: authHeaders });
-        if (!r.ok) throw new Error('Failed');
-        const d = await r.json();
-        ['totalUsers', 'usersToday', 'totalBots', 'totalConversations', 'tokenSpending']
-          .forEach(k => document.getElementById(k).textContent = d[k] ?? '-');
-      } catch (e) { alert('Dashboard error: ' + e.message) }
+/* ---------- utility ---------- */
+function escapeQuotes(str=''){return String(str).replace(/'/g,"&#39;").replace(/"/g,"&quot;")}
+
+/* ---------- helper for fetch with CSRF ---------- */
+function fetchWithCSRF(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+
+  // always send cookies
+  options.credentials = 'include';
+
+  options.headers = options.headers || {};
+  options.headers['Authorization'] = `Bearer ${token}`;
+
+  if (!['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
+    const csrfToken = getCSRFToken();
+    if (csrfToken) {
+      options.headers['X-CSRFToken'] = csrfToken;
     }
+  }
 
-    /* ---------------- Users ---------------- */
-    async function fetchUsers() {
-      try {
-        const r = await fetch('http://127.0.0.1:8000/admin/users/', { headers: authHeaders });
-        if (!r.ok) throw new Error('Failed');
-        const data = await r.json(), tbody = document.getElementById('usersTableBody');
-        tbody.innerHTML = '';
-        data.forEach(u => {
-          tbody.insertAdjacentHTML('beforeend', `
-          <tr><td>${u.id}</td><td>${u.name ?? '-'}</td><td>${u.email ?? '-'}</td>
-          <td>${new Date(u.created_at).toLocaleString()}</td></tr>`);
-        });
-      } catch (e) { alert('Users error: ' + e.message) }
+  if (options.body && !options.headers['Content-Type']) {
+    options.headers['Content-Type'] = 'application/json';
+  }
+
+  return fetch(url, options);
+}
+
+/* ---------- navigation ---------- */
+function showSection(section){
+  ['dashboardSection','usersSection','jobsSection','userBotsSection','botEditSection'].forEach(id=>document.getElementById(id).style.display='none');
+  ['dashboardBtn','usersBtn','jobsBtn'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  
+  document.getElementById(section+'Section').style.display='block';
+  
+  // Only add active class to main navigation buttons
+  if(['dashboard','users','jobs'].includes(section)) {
+    document.getElementById(section+'Btn').classList.add('active');
+  }
+  
+  if(section==='dashboard') loadDashboard();
+  if(section==='users')      fetchUsers();
+  if(section==='jobs')       fetchJobs();
+  if(window.innerWidth<=768) toggleSidebar(false);
+}
+
+/* ---------- dashboard ---------- */
+async function loadDashboard(){
+  try{
+    const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/dashboard-stats/');
+    if(!r.ok) throw new Error();
+    const d = await r.json();
+    ['totalUsers','usersToday','totalBots','totalConversations','tokenSpending']
+      .forEach(k=>document.getElementById(k).textContent=d[k]??'-');
+  }catch(e){alert('Dashboard load error');}
+}
+
+/* ---------- users ---------- */
+async function fetchUsers(){
+  try{
+    const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/users/');
+    if(!r.ok) throw new Error();
+    const data = await r.json(), tb = document.getElementById('usersTableBody');
+    tb.innerHTML = '';
+    data.forEach(u=>{
+      tb.insertAdjacentHTML('beforeend',`
+        <tr class="clickable-row" onclick="viewUserBots(${u.id}, '${escapeQuotes(u.name || 'Unknown User')}')">
+          <td>${u.id}</td>
+          <td>${u.name??'-'}</td>
+          <td>${u.email??'-'}</td>
+          <td>${new Date(u.created_at).toLocaleString()}</td>
+        </tr>`);
+    });
+  }catch(e){alert('Users load error');}
+}
+
+/* ---------- user bots ---------- */
+async function viewUserBots(userId, userName) {
+  currentUserId = userId;
+  currentUserName = userName;
+  
+  // Update the title
+  document.getElementById('userBotsTitle').textContent = `Bots for ${userName} (ID: ${userId})`;
+  
+  // Show the user bots section
+  showSection('userBots');
+  
+  // Fetch and display user bots
+  await fetchUserBots(userId);
+}
+
+async function fetchUserBots(userId) {
+  try {
+    const r = await fetchWithCSRF(`http://127.0.0.1:8000/admin/users/${userId}/bots/`);
+    if (!r.ok) {
+      if (r.status === 404) {
+        throw new Error('User not found or no bots available');
+      }
+      throw new Error('Failed to fetch user bots');
     }
-
-    /* ---------------- Jobs ---------------- */
-    async function fetchJobs() {
-      try {
-        const r = await fetch('http://127.0.0.1:8000/admin/jobs/', { headers: authHeaders });
-        if (!r.ok) throw new Error('Failed');
-        const data = await r.json(), tbody = document.getElementById('jobsTableBody');
-        tbody.innerHTML = '';
-        data.forEach(j => {
-          tbody.insertAdjacentHTML('beforeend', `
-          <tr>
-            <td>${j.id}</td>
-            <td>${j.title ?? '-'}</td>
-            <td>${j.instruction ?? '-'}</td>
-            <td><button class="btn btn-edit" onclick="startEditJob(${j.id}, '${escapeQuotes(j.title)}', '${escapeQuotes(j.instruction)}')">Edit</button></td>
-          </tr>`);
-        });
-      } catch (e) { alert('Jobs error: ' + e.message) }
+    
+    const data = await r.json();
+    const tb = document.getElementById('userBotsTableBody');
+    tb.innerHTML = '';
+    
+    if (data.length === 0) {
+      tb.insertAdjacentHTML('beforeend', `
+        <tr><td colspan="6" style="text-align:center;color:#888;">No bots found for this user</td></tr>
+      `);
+      return;
     }
+    
+    data.forEach(bot => {
+      const status = bot.is_paused ? 'Paused' : 'Active';
+      const statusColor = bot.is_paused ? '#e74c3c' : '#27ae60';
+      
+      tb.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td>${bot.id}</td>
+          <td>${bot.bot_name || '-'}</td>
+          <td>${bot.bot_token ? bot.bot_token.substring(0, 20) + '...' : '-'}</td>
+          <td>${bot.response_delay_seconds || 0}</td>
+          <td style="color:${statusColor};">${status}</td>
+          <td>
+            <button class="btn btn-edit" onclick="editBot(${bot.id})">Edit</button>
+          </td>
+        </tr>
+      `);
+    });
+    
+  } catch(e) {
+    alert(`Error loading user bots: ${e.message}`);
+    // Show empty state
+    const tb = document.getElementById('userBotsTableBody');
+    tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">Error loading bots</td></tr>`;
+  }
+}
 
-    function escapeQuotes(str = '') { return String(str).replace(/'/g, "&#39;").replace(/"/g, "&quot;") }
+/* ---------- bot editing ---------- */
+async function editBot(botId) {
+  try {
+    // First fetch the bot data
+    const r = await fetchWithCSRF(`http://127.0.0.1:8000/admin/users/${currentUserId}/bots/`);
+    if (!r.ok) throw new Error('Failed to fetch bot data');
+    
+    const bots = await r.json();
+    const bot = bots.find(b => b.id === botId);
+    
+    if (!bot) {
+      alert('Bot not found');
+      return;
+    }
+    
+    // Populate the form
+    document.getElementById('botId').value = bot.id;
+    document.getElementById('botName').value = bot.bot_name || '';
+    document.getElementById('botToken').value = bot.bot_token || '';
+    document.getElementById('botPrompt').value = bot.bot_prompt || '';
+    document.getElementById('responseDelay').value = bot.response_delay_seconds || 0;
+    document.getElementById('isPaused').checked = bot.is_paused || false;
+    
+    // Update title
+    document.getElementById('botEditTitle').textContent = `Edit Bot: ${bot.bot_name || 'Unnamed Bot'}`;
+    
+    // Show bot edit section
+    document.getElementById('botEditSection').style.display = 'block';
+    document.getElementById('userBotsSection').style.display = 'none';
+    
+  } catch(e) {
+    alert(`Error loading bot data: ${e.message}`);
+  }
+}
 
-    /* ----- Add or Edit job ---- */
-    document.getElementById('jobForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const id = document.getElementById('jobId').value,
+function goBackFromBotEdit() {
+  document.getElementById('botEditSection').style.display = 'none';
+  document.getElementById('userBotsSection').style.display = 'block';
+  // Clear the form
+  document.getElementById('botEditForm').reset();
+}
+
+// Handle bot update form submission
+document.getElementById('botEditForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  
+  const botId = document.getElementById('botId').value;
+  const botName = document.getElementById('botName').value.trim();
+  const botToken = document.getElementById('botToken').value.trim();
+  const botPrompt = document.getElementById('botPrompt').value.trim();
+  const responseDelay = parseInt(document.getElementById('responseDelay').value);
+  const isPaused = document.getElementById('isPaused').checked;
+  
+  if (!botName || !botToken || !botPrompt) {
+    alert('Please fill all required fields');
+    return;
+  }
+  
+  try {
+    const r = await fetchWithCSRF(`http://127.0.0.1:8000/admin/bots/${botId}/update/`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        bot_name: botName,
+        bot_token: botToken,
+        bot_prompt: botPrompt,
+        response_delay_seconds: responseDelay,
+        is_paused: isPaused
+      })
+    });
+    
+    if (!r.ok) {
+      const errorData = await r.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to update bot');
+    }
+    
+    alert('Bot updated successfully!');
+    goBackFromBotEdit();
+    // Refresh the bots list
+    await fetchUserBots(currentUserId);
+    
+  } catch(e) {
+    alert(`Error updating bot: ${e.message}`);
+  }
+});
+
+/* ---------- jobs ---------- */
+async function fetchJobs(){
+  try{
+    const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/jobs/');
+    if(!r.ok) throw new Error();
+    const data = await r.json(), tb = document.getElementById('jobsTableBody');
+    tb.innerHTML = '';
+    data.forEach(j=>{
+      tb.insertAdjacentHTML('beforeend',`
+        <tr id="job-row-${j.id}">
+          <td>${j.id}</td>
+          <td>${j.title??'-'}</td>
+          <td>${j.instruction??'-'}</td>
+          <td>
+            <button class="btn btn-edit" onclick="startEditJob(${j.id}, '${escapeQuotes(j.title)}', '${escapeQuotes(j.instruction)}')">Edit</button>
+            <button class="btn btn-del"  onclick="deleteJob(${j.id})">Delete</button>
+          </td>
+        </tr>`);
+    });
+  }catch(e){alert('Jobs load error');}
+}
+
+async function deleteJob(id){
+  if(!confirm('Delete this job?')) return;
+  try{
+    const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/jobs/', {
+      method: 'DELETE',
+      body: JSON.stringify({id: id})
+    });
+    if(!r.ok) throw new Error();
+    document.getElementById(`job-row-${id}`)?.remove();
+  }catch(e){alert('Delete failed');}
+}
+
+/* add / edit job */
+document.getElementById('jobForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id = document.getElementById('jobId').value,
         title = document.getElementById('jobTitle').value.trim(),
         instruction = document.getElementById('jobInstructions').value.trim();
-      if (!title || !instruction) return alert('Fill all fields');
-
-      try {
-        if (editMode) {
-          /* PATCH (edit) */
-          const r = await fetch('http://127.0.0.1:8000/admin/jobs/', {
-            method: 'PATCH', headers: authHeaders,
-            body: JSON.stringify({ id, title, instruction })
-          });
-          if (!r.ok) throw new Error('Patch failed');
-          alert('Job updated');
-        } else {
-          /* POST (add) */
-          const r = await fetch('http://127.0.0.1:8000/admin/jobs/create/', {
-            method: 'POST', headers: authHeaders,
-            body: JSON.stringify({ title, instruction })
-          });
-          if (!r.ok) throw new Error('Add failed');
-          alert('Job added');
-        }
-        resetJobForm();
-        fetchJobs();
-      } catch (err) { alert('Error: ' + err.message) }
-    });
-
-    function startEditJob(id, title, instruction) {
-      editMode = true;
-      document.getElementById('jobId').value = id;
-      document.getElementById('jobTitle').value = title;
-      document.getElementById('jobInstructions').value = instruction;
-      document.getElementById('jobSubmitBtn').textContent = 'Update Job';
-      document.getElementById('cancelEditBtn').style.display = 'inline-block';
-      document.getElementById('jobTitle').focus();
+  if(!title || !instruction) return alert('Fill all fields');
+  try{
+    if(editMode){
+      const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/jobs/', {
+        method:'PATCH',
+        body: JSON.stringify({id, title, instruction})
+      });
+      if(!r.ok) throw new Error();
+      alert('Job updated');
+    } else {
+      const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/jobs/create/', {
+        method:'POST',
+        body: JSON.stringify({title, instruction})
+      });
+      if(!r.ok) throw new Error();
+      alert('Job added');
     }
+    resetJobForm();
+    fetchJobs();
+  } catch(err) {
+    alert('Save error');
+  }
+});
 
-    document.getElementById('cancelEditBtn').addEventListener('click', resetJobForm);
+function startEditJob(id, title, instruction){
+  editMode = true;
+  document.getElementById('jobId').value = id;
+  document.getElementById('jobTitle').value = title;
+  document.getElementById('jobInstructions').value = instruction;
+  document.getElementById('jobSubmitBtn').textContent = 'Update Job';
+  document.getElementById('cancelEditBtn').style.display = 'inline-block';
+}
 
-    function resetJobForm() {
-      editMode = false;
-      document.getElementById('jobForm').reset();
-      document.getElementById('jobId').value = '';
-      document.getElementById('jobSubmitBtn').textContent = 'Add Job';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-    }
+document.getElementById('cancelEditBtn').addEventListener('click', resetJobForm);
 
-    /* ---------------- Sidebar mobile ---------------- */
-    const sidebar = document.getElementById('sidebar'), hamburger = document.getElementById('hamburgerBtn');
-    function toggleSidebar(show) { show ? sidebar.classList.add('open') : sidebar.classList.remove('open') }
-    hamburger.addEventListener('click', () => sidebar.classList.toggle('open'));
-    window.addEventListener('click', e => {
-      if (window.innerWidth > 768) return;
-      if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) toggleSidebar(false);
-    });
+function resetJobForm(){
+  editMode = false;
+  document.getElementById('jobForm').reset();
+  document.getElementById('jobId').value = '';
+  document.getElementById('jobSubmitBtn').textContent = 'Add Job';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+}
 
-    /* ---------------- init ---------------- */
-    showSection('dashboard');
-  </script>
+/* ---------- sidebar mobile ---------- */
+const sidebar = document.getElementById('sidebar'), hamburger = document.getElementById('hamburgerBtn');
+function toggleSidebar(show){ show ? sidebar.classList.add('open') : sidebar.classList.remove('open') }
+hamburger.addEventListener('click', () => sidebar.classList.toggle('open'));
+window.addEventListener('click', e=>{
+  if(window.innerWidth>768) return;
+  if(!sidebar.contains(e.target) && !hamburger.contains(e.target)) toggleSidebar(false);
+});
+
+/* ---------- init ---------- */
+showSection('dashboard');
+</script>
+
 </body>
-
 </html>
