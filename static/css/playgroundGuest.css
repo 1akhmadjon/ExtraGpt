@@ -1,18 +1,19 @@
 /* Mobile-First Responsive Playground Component */
 .playground-card {
   display: flex;
+  max-width: 1300px;
   width: 80%;
   margin: 0 auto;
+  max-height: 700px;
   height: 80vh;
   border-radius: 28px;
   overflow: hidden;
   background: linear-gradient(145deg, #1a1a1a, #2d2d30);
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.6),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+ 
   backdrop-filter: blur(20px);
   animation: fadeInUp 0.8s ease forwards;
   position: relative;
+  margin: 2rem auto ;
 }
 
 @keyframes fadeInUp {
