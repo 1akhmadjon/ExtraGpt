@@ -427,7 +427,7 @@ class AddBotAPIView(APIView):
             response_delay_seconds=int(delay)  # ✅ Bazaga saqlayapmiz
         )
 
-        webhook_url = f"https://1c8f-213-230-118-123.ngrok-free.app/api/telegram/webhook/{bot_token}/"
+        webhook_url = f"https://extragpt.pythonanywhere.com/api/telegram/webhook/{bot_token}/"
         webhook_response = set_telegram_webhook(bot_token, webhook_url)
 
         if not webhook_response.ok:
