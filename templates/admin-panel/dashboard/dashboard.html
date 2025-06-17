@@ -285,7 +285,7 @@ function showSection(section){
 /* ---------- dashboard ---------- */
 async function loadDashboard(){
   try{
-    const r = await fetchWithCSRF('http://127.0.0.1:8000/api/dashboard/');
+    const r = await fetchWithCSRF('https://extragpt.pythonanywhere.com/admin/dashboard/');
     if(!r.ok) throw new Error();
     const d = await r.json();
     
@@ -382,7 +382,7 @@ function renderUsers(users) {
 /* ---------- users ---------- */
 async function fetchUsers(){
   try{
-    const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/users/');
+    const r = await fetchWithCSRF('https://extragpt.pythonanywhere.com/admin/users/');
     if(!r.ok) throw new Error();
     const data = await r.json();
     
@@ -411,7 +411,7 @@ async function deleteUser(userId, userName) {
   }
   
   try {
-    const r = await fetchWithCSRF(`http://127.0.0.1:8000/admin/users/${userId}/delete/`, {
+    const r = await fetchWithCSRF(`https://extragpt.pythonanywhere.com/admin/users/${userId}/delete/`, {
       method: 'DELETE'
     });
     
@@ -458,7 +458,7 @@ async function viewUserBots(userId, userName) {
 
 async function fetchUserBots(userId) {
   try {
-    const r = await fetchWithCSRF(`http://127.0.0.1:8000/admin/users/${userId}/bots/`);
+    const r = await fetchWithCSRF(`https://extragpt.pythonanywhere.com/admin/users/${userId}/bots/`);
     if (!r.ok) {
       if (r.status === 404) {
         throw new Error('User not found or no bots available');
@@ -507,7 +507,7 @@ async function fetchUserBots(userId) {
 async function editBot(botId) {
   try {
     // First fetch the bot data
-    const r = await fetchWithCSRF(`http://127.0.0.1:8000/admin/users/${currentUserId}/bots/`);
+    const r = await fetchWithCSRF(`https://extragpt.pythonanywhere.com/admin/users/${currentUserId}/bots/`);
     if (!r.ok) throw new Error('Failed to fetch bot data');
     
     const bots = await r.json();
@@ -562,7 +562,7 @@ document.getElementById('botEditForm').addEventListener('submit', async e => {
   }
   
   try {
-    const r = await fetchWithCSRF(`http://127.0.0.1:8000/admin/bots/${botId}/update/`, {
+    const r = await fetchWithCSRF(`https://extragpt.pythonanywhere.com/admin/bots/${botId}/update/`, {
       method: 'PATCH',
       body: JSON.stringify({
         bot_name: botName,
@@ -591,7 +591,7 @@ document.getElementById('botEditForm').addEventListener('submit', async e => {
 /* ---------- jobs ---------- */
 async function fetchJobs(){
   try{
-    const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/jobs/');
+    const r = await fetchWithCSRF('https://extragpt.pythonanywhere.com/admin/jobs/');
     if(!r.ok) throw new Error();
     const data = await r.json(), tb = document.getElementById('jobsTableBody');
     tb.innerHTML = '';
@@ -613,7 +613,7 @@ async function fetchJobs(){
 async function deleteJob(id){
   if(!confirm('Delete this job?')) return;
   try{
-    const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/jobs/', {
+    const r = await fetchWithCSRF('https://extragpt.pythonanywhere.com/admin/jobs/', {
       method: 'DELETE',
       body: JSON.stringify({id: id})
     });
@@ -631,14 +631,14 @@ document.getElementById('jobForm').addEventListener('submit', async e=>{
   if(!title || !instruction) return alert('Fill all fields');
   try{
     if(editMode){
-      const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/jobs/', {
+      const r = await fetchWithCSRF('https://extragpt.pythonanywhere.com/admin/jobs/', {
         method:'PATCH',
         body: JSON.stringify({id, title, instruction})
       });
       if(!r.ok) throw new Error();
       alert('Job updated');
     } else {
-      const r = await fetchWithCSRF('http://127.0.0.1:8000/admin/jobs/create/', {
+      const r = await fetchWithCSRF('https://extragpt.pythonanywhere.com/admin/jobs/create/', {
         method:'POST',
         body: JSON.stringify({title, instruction})
       });

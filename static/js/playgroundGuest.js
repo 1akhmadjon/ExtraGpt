@@ -23,7 +23,7 @@ class PlaygroundComponent {
 
   async fetchAndPopulateJobs() {
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/jobs/');
+      const res = await fetch('https://extragpt.pythonanywhere.com/api/jobs/');
       if (!res.ok) throw new Error('Failed to fetch jobs');
       const data = await res.json();
 
@@ -151,7 +151,7 @@ class PlaygroundComponent {
 
   async sendAIRequest(message, prompt) {
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/ai-test/', {
+      const response = await fetch('https://extragpt.pythonanywhere.com/api/ai-test/', {
         method: 'POST',
         headers: {'Content-Type': 'application/json','X-CSRFToken': this.getCSRFToken()},
         credentials: 'include',

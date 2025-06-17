@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const token = localStorage.getItem("token");
-  fetch("http://127.0.0.1:8000/api/dashboard/", {
+  fetch("https://extragpt.pythonanywhere.com/api/dashboard/", {
     headers: {
       "Authorization": "Bearer " + token
     }
