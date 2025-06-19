@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     try {
-      const response = await fetch("https://extragpt.pythonanywhere.com/api/add-bot/", {
+      const response = await fetch("https://www.extra-gpt.com/api/add-bot/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

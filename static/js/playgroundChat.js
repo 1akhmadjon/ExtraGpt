@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const csrfToken = getCSRFToken();
 
-    fetch("https://extragpt.pythonanywhere.com/api/ai-test/", {
+    fetch("https://www.extra-gpt.com/api/ai-test/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function fetchBots() {
     try {
-      const res = await fetch("https://extragpt.pythonanywhere.com/api/user/bots/chats/", {
+      const res = await fetch("https://www.extra-gpt.com/api/user/bots/chats/", {
         headers: {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json",
