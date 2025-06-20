@@ -633,17 +633,22 @@ p {
 }
 
 .ud-hero-image {
-  max-width: 845px;
+  max-width: 945px;
   margin: auto;
   text-align: center;
   position: relative;
   z-index: 1;
+  width: 100%;
 }
 
 .ud-hero-image img {
   max-width: 100%;
+  border-radius: 15px;
   text-align: center;
 }
+/* .ud-hero-image img:first-child {
+
+} */
 
 .ud-hero-image .shape {
   position: absolute;
