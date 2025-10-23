@@ -1,7 +1,6 @@
 {% extends "playground.html" %}
 {% load static %}
 
-
 {% block content %}
 {% include 'components/playgroundChat.html' %}
 <nav>
@@ -22,7 +21,29 @@
       <label for="bot_token">Telegram Bot Token</label>
       <input type="password" id="bot_token" name="bot_token" placeholder="Enter Telegram Bot Token" required />
 
-      <button type="submit" class="addFirstBott" style="width: 250px" id="submit-btn">Add Bot</button>
+      <!-- Instagram connect link -->
+      <div style="margin-top: 20px; text-align: left;">
+        <a href="https://25d0fe4459c2.ngrok-free.app/login/instagram"
+           target="_blank"
+           style="
+             display: inline-block;
+             padding: 10px 18px;
+             background: linear-gradient(90deg, #e1306c, #f77737);
+             color: white;
+             font-weight: 600;
+             border-radius: 6px;
+             text-decoration: none;
+             font-size: 14px;
+             transition: all 0.25s ease;
+             box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+           "
+           onmouseover="this.style.opacity='0.85'"
+           onmouseout="this.style.opacity='1'">
+           🔗 Connect Instagram Account
+        </a>
+      </div>
+
+      <button type="submit" class="addFirstBott" style="width: 250px; margin-top: 20px;" id="submit-btn">Add Bot</button>
     </form>
 
     <div id="response-message" style="margin-top: 1em; color: #c9d1d9;"></div>
@@ -91,4 +112,3 @@
   </div>
 </div>
 {% endblock %}
-

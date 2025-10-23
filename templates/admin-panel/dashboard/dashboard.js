@@ -37,7 +37,7 @@ function showSection(section) {
     fetchJobs();
   }
 
-  if(window.innerWidth <= 768) {
+  if (window.innerWidth <= 768) {
     toggleSidebar(false);
   }
 }
@@ -45,7 +45,7 @@ function showSection(section) {
 // Keep existing fetchUsers and fetchBots functions
 async function fetchUsers() {
   try {
-    const res = await fetch('https://www.extra-gpt.com/admin/users/', { headers: authHeaders });
+    const res = await fetch('http://127.0.0.1:8000/admin/users/', { headers: authHeaders });
     if (!res.ok) throw new Error('Failed to fetch users');
     const users = await res.json();
     const tbody = document.getElementById('usersTableBody');
@@ -55,14 +55,14 @@ async function fetchUsers() {
       tr.innerHTML = `<td>${u.id}</td><td>${u.name}</td><td>${u.email}</td><td>${new Date(u.created_at).toLocaleString()}</td>`;
       tbody.appendChild(tr);
     });
-  } catch(e) {
+  } catch (e) {
     alert(e.message);
   }
 }
 
 async function fetchBots() {
   try {
-    const res = await fetch('https://www.extra-gpt.com/admin/bots/', { headers: authHeaders });
+    const res = await fetch('http://127.0.0.1:8000/admin/bots/', { headers: authHeaders });
     if (!res.ok) throw new Error('Failed to fetch bots');
     const bots = await res.json();
     const tbody = document.getElementById('botsTableBody');
@@ -72,7 +72,7 @@ async function fetchBots() {
       tr.innerHTML = `<td>${bot.id}</td><td>${bot.name}</td><td>${bot.user_id}</td><td>${new Date(bot.created_at).toLocaleString()}</td>`;
       tbody.appendChild(tr);
     });
-  } catch(e) {
+  } catch (e) {
     alert(e.message);
   }
 }
@@ -80,7 +80,7 @@ async function fetchBots() {
 // Enhanced Jobs Management
 async function fetchJobs() {
   try {
-    const res = await fetch('https://www.extra-gpt.com/admin/jobs/', { headers: authHeaders });
+    const res = await fetch('http://127.0.0.1:8000/admin/jobs/', { headers: authHeaders });
     if (!res.ok) throw new Error('Failed to fetch jobs');
     const jobs = await res.json();
     const tbody = document.getElementById('jobsTableBody');
@@ -98,7 +98,7 @@ async function fetchJobs() {
       `;
       tbody.appendChild(tr);
     });
-  } catch(e) {
+  } catch (e) {
     alert('Error fetching jobs: ' + e.message);
   }
 }
@@ -114,12 +114,12 @@ async function createJob() {
   }
 
   try {
-    const res = await fetch('https://www.extra-gpt.com/admin/jobs/create/', {
+    const res = await fetch('http://127.0.0.1:8000/admin/jobs/create/', {
       method: 'POST',
       headers: authHeaders,
-      body: JSON.stringify({ 
-        title: title, 
-        description: description 
+      body: JSON.stringify({
+        title: title,
+        description: description
       }),
     });
 
@@ -141,15 +141,15 @@ function editJob(id, title, description) {
   // Unescape HTML entities for editing
   title = unescapeHtml(title);
   description = unescapeHtml(description);
-  
+
   document.getElementById('jobId').value = id;
   document.getElementById('jobTitle').value = title;
   document.getElementById('jobDescription').value = description;
-  
+
   // Change form mode to edit
   document.getElementById('jobFormTitle').textContent = 'Edit Job';
   document.getElementById('jobFormSubmitBtn').textContent = 'Update Job';
-  
+
   // Scroll to form
   document.getElementById('jobForm').scrollIntoView({ behavior: 'smooth' });
 }
@@ -166,13 +166,13 @@ async function updateJob() {
   }
 
   try {
-    const res = await fetch(`https://www.extra-gpt.com/admin/jobs/`, {
+    const res = await fetch(`http://127.0.0.1:8000/admin/jobs/`, {
       method: 'PUT',
       headers: authHeaders,
-      body: JSON.stringify({ 
+      body: JSON.stringify({
         id: parseInt(id),
-        title: title, 
-        description: description 
+        title: title,
+        description: description
       }),
     });
 
@@ -196,7 +196,7 @@ async function deleteJob(id) {
   }
 
   try {
-    const res = await fetch(`https://www.extra-gpt.com/admin/jobs/`, {
+    const res = await fetch(`http://127.0.0.1:8000/admin/jobs/`, {
       method: 'DELETE',
       headers: authHeaders,
       body: JSON.stringify({ id: parseInt(id) }),
@@ -219,7 +219,7 @@ function clearJobForm() {
   document.getElementById('jobId').value = '';
   document.getElementById('jobTitle').value = '';
   document.getElementById('jobDescription').value = '';
-  
+
   // Reset form mode to create
   document.getElementById('jobFormTitle').textContent = 'Create New Job';
   document.getElementById('jobFormSubmitBtn').textContent = 'Create Job';
@@ -234,7 +234,7 @@ function cancelEdit() {
 function handleJobFormSubmit(e) {
   e.preventDefault();
   const jobId = document.getElementById('jobId').value;
-  
+
   if (jobId) {
     // Edit mode
     updateJob();
@@ -247,18 +247,18 @@ function handleJobFormSubmit(e) {
 // Utility functions
 function escapeHtml(text) {
   return text.replace(/&/g, "&amp;")
-             .replace(/"/g, "&quot;")
-             .replace(/'/g, "&#39;")
-             .replace(/</g, "&lt;")
-             .replace(/>/g, "&gt;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function unescapeHtml(text) {
   return text.replace(/&amp;/g, "&")
-             .replace(/&quot;/g, '"')
-             .replace(/&#39;/g, "'")
-             .replace(/&lt;/g, "<")
-             .replace(/&gt;/g, ">");
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
 }
 
 // Sidebar toggle for mobile (keep existing)
@@ -270,18 +270,18 @@ hamburgerBtn.addEventListener('click', () => {
 });
 
 function toggleSidebar(show) {
-  if(show) sidebar.classList.add('open');
+  if (show) sidebar.classList.add('open');
   else sidebar.classList.remove('open');
 }
 
 // Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
   // Set up job form submission
   const jobForm = document.getElementById('jobForm');
   if (jobForm) {
     jobForm.addEventListener('submit', handleJobFormSubmit);
   }
-  
+
   // Initial load
   showSection('dashboard');
 });

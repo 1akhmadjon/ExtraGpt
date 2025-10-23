@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
     botList.innerHTML = botArray.map(bot => `
       <div class="bot-card" data-id="${bot.bot_id}" style="cursor:pointer;">
         <h3>${escapeHtml(bot.bot_name)}</h3>
-        <p><strong>Instructions:</strong> ${escapeHtml(bot.bot_prompt)}</p>
+        
       </div>
     `).join('');
 

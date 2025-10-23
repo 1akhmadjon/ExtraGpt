@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function toggleSidebar() {
     if (window.innerWidth <= 768) {
       const isVisible = sidebar.classList.contains("visible");
-      
+
       if (isVisible) {
         sidebar.classList.remove("visible");
         mobileOverlay.classList.remove("active");
@@ -63,9 +63,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // Close sidebar when clicking outside on mobile
   document.addEventListener("click", (e) => {
     if (window.innerWidth <= 768) {
-      if (!sidebar.contains(e.target) && 
-          !toggleBtn.contains(e.target) && 
-          sidebar.classList.contains("visible")) {
+      if (!sidebar.contains(e.target) &&
+        !toggleBtn.contains(e.target) &&
+        sidebar.classList.contains("visible")) {
         closeSidebar();
       }
     }
@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function fetchBots() {
     try {
-      const res = await fetch("https://www.extra-gpt.com/api/user/bots/chats/", {
+      const res = await fetch("http://127.0.0.1:8000/api/user/bots/chats/", {
         headers: {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -157,12 +157,12 @@ document.addEventListener("DOMContentLoaded", () => {
       item.className = "chat-item";
       const fullName = chat.first_name || "Unknown User";
       const username = chat.username ? `@${chat.username}` : "";
-      
+
       // Create chat item content
       const nameDiv = document.createElement("div");
       nameDiv.className = "chat-title";
       nameDiv.textContent = fullName;
-      
+
       if (username) {
         const usernameDiv = document.createElement("div");
         usernameDiv.className = "chat-snippet";
@@ -174,32 +174,32 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       item.style.cursor = "pointer";
-      
+
       item.addEventListener("click", () => {
         // Remove active class from all items
         document.querySelectorAll(".chat-item").forEach(chatItem => {
           chatItem.classList.remove("active");
         });
-        
+
         // Add active class to clicked item
         item.classList.add("active");
         activeChat = chat;
-        
+
         renderMessages(chat.messages || [], chat);
-        
+
         // Close sidebar on mobile after selecting chat
         if (window.innerWidth <= 768) {
           closeSidebar();
         }
       });
-      
+
       chatList.appendChild(item);
     });
   }
 
   function renderMessages(messages, chatInfo) {
     chatMessages.innerHTML = "";
-    
+
     if (userHeader && chatInfo) {
       const fullName = chatInfo.first_name || "Unknown User";
       const username = chatInfo.username ? `@${chatInfo.username}` : "No username";
@@ -213,15 +213,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const nameContainer = document.createElement("div");
       nameContainer.className = "user-name-text";
-      
+
       const nameSpan = document.createElement("div");
       nameSpan.className = "header-fullname";
       nameSpan.textContent = fullName;
-      
+
       const usernameSpan = document.createElement("div");
       usernameSpan.className = "header-username";
       usernameSpan.textContent = username;
-      
+
       nameContainer.appendChild(nameSpan);
       nameContainer.appendChild(usernameSpan);
       userHeader.appendChild(nameContainer);
@@ -236,7 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const div = document.createElement("div");
       div.className = `message ${msg.sender === 'user' ? 'user' : 'ai'}`;
       div.textContent = msg.message_text || msg.text || "Message content unavailable";
-      
+
       // Add slight delay for animation
       setTimeout(() => {
         chatMessages.appendChild(div);
@@ -252,7 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
   botSelect.addEventListener("change", () => {
     const botId = botSelect.value;
     if (!botId) return;
-    
+
     const bot = bots.find(b => (b.id ?? b.bot_token ?? b.bot_name) == botId);
     if (bot) {
       selectedBot = bot;
@@ -289,7 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (deltaX > 50 && Math.abs(deltaY) < 100 && touchStartX < 50 && !sidebar.classList.contains("visible")) {
         toggleSidebar();
       }
-      
+
       // Swipe left to close sidebar
       if (deltaX < -50 && Math.abs(deltaY) < 100 && sidebar.classList.contains("visible")) {
         closeSidebar();

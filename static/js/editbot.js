@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!jwt) { alert("User not authenticated."); return; }
 
         try {
-            const res = await fetch(`https://www.extra-gpt.com/api/user/bots/update/${botId}/`, {
+            const res = await fetch(`http://127.0.0.1:8000/api/user/bots/update/${botId}/`, {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!jwt) { alert("User not authenticated."); return; }
 
         try {
-            const res = await fetch(`https://www.extra-gpt.com/api/user/bots/delete/${botId}/`, {
+            const res = await fetch(`http://127.0.0.1:8000/api/user/bots/delete/${botId}/`, {
                 method: "DELETE",
                 headers: { "Authorization": `Bearer ${jwt}` }
             });
