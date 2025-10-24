@@ -17,7 +17,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .ai_functions import get_ai_response, chat_with_gpt, chat_with_deepseek, chat_with_gemini
-from .models import User, TelegramConversation, TelegramBot, Job
+from .models import User, TelegramConversation, TelegramBot, Job, InstaAccess, Bot
 from rest_framework import status
 from dotenv import load_dotenv
 
@@ -403,109 +403,102 @@ class AddBotAPIView(APIView):
 
     def post(self, request):
         bot_name = request.data.get('bot_name', '').strip()
-        bot_token = request.data.get('bot_token', '').strip()
         instructions = request.data.get('instructions', '').strip()
-        delay = request.data.get('response_delay_seconds', 0)  # ✅ Frontdan keladi
+        delay = request.data.get('response_delay_seconds', 0)
 
-        if not bot_name or not bot_token or not instructions:
+        telegram_token = request.data.get('bot_token', '').strip()
+        insta_token = request.data.get('insta_token', '').strip()
+
+        # ✅ yangi maydonlar
+        insta_username = request.data.get('insta_username', '').strip()
+        insta_account_type = request.data.get('insta_account_type', '').strip()
+        insta_id = request.data.get('insta_id', '').strip()
+
+        # ❗ majburiy maydonlar
+        if not bot_name or not instructions:
             return Response({
-                "detail": "All fields: bot_name, bot_token, and instructions are required."
+                "detail": "Fields bot_name and instructions are required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        if TelegramBot.objects.filter(bot_token=bot_token).exists():
-            return Response({"detail": "Bot with this token already exists."}, status=status.HTTP_404_NOT_FOUND)
+        if not telegram_token and not insta_token:
+            return Response({
+                "detail": "You must provide at least one integration: Telegram or Instagram."
+            }, status=status.HTTP_400_BAD_REQUEST)
 
-        bot_username = validate_telegram_bot_token(bot_token)
-        if not bot_username:
-            return Response({"detail": "Invalid Bot Token."}, status=status.HTTP_400_BAD_REQUEST)
-
-        bot = TelegramBot.objects.create(
-            user_id=request.user,
+        # === 1. Asosiy Bot yaratish ===
+        bot = Bot.objects.create(
+            user_id=request.user.id,
             bot_name=bot_name,
-            bot_token=bot_token,
             bot_prompt=instructions,
-            response_delay_seconds=int(delay)  # ✅ Bazaga saqlayapmiz
+            response_delay_seconds=int(delay),
         )
 
-        webhook_url = f"https://www.extra-gpt.com/api/telegram/webhook/{bot_token}/"
-        webhook_response = set_telegram_webhook(bot_token, webhook_url)
+        # === 2. Agar Telegram token berilgan bo‘lsa ===
+        if telegram_token:
+            if TelegramBot.objects.filter(bot_token=telegram_token).exists():
+                return Response({"detail": "Bot with this Telegram token already exists."},
+                                status=status.HTTP_400_BAD_REQUEST)
 
-        if not webhook_response.ok:
-            return Response({
-                "detail": "Bot saved, but webhook set failed.",
-                "hook_error": webhook_response.text
-            }, status=status.HTTP_206_PARTIAL_CONTENT)
+            bot_username = validate_telegram_bot_token(telegram_token)
+            if not bot_username:
+                return Response({"detail": "Invalid Telegram bot token."},
+                                status=status.HTTP_400_BAD_REQUEST)
+
+            tg_bot = TelegramBot.objects.create(
+                bot=bot,
+                bot_token=telegram_token,
+            )
+
+            webhook_url = f"https://25d0fe4459c2.ngrok-free.app/api/telegram/webhook/{telegram_token}/"
+            webhook_response = set_telegram_webhook(telegram_token, webhook_url)
+
+            if not webhook_response.ok:
+                return Response({
+                    "detail": "Bot saved, but Telegram webhook set failed.",
+                    "hook_error": webhook_response.text
+                }, status=status.HTTP_206_PARTIAL_CONTENT)
+
+        # === 3. Agar Instagram token berilgan bo‘lsa ===
+        if insta_token:
+            InstaAccess.objects.create(
+                bot=bot,
+                token=insta_token,
+                username=insta_username or None,
+                account_type=insta_account_type or None,
+                insta_id=insta_id or None
+            )
 
         return Response({
-            "detail": f"Bot '{bot_name}' (@{bot_username}) added and webhook set successfully!"
-        })
+            "detail": f"Bot '{bot_name}' added successfully!",
+            "has_telegram": bool(telegram_token),
+            "has_instagram": bool(insta_token)
+        }, status=status.HTTP_201_CREATED)
 
 
-# ListMyBotsAPIView
+# ===================== BOT API’LAR YANGILANGAN ======================
+
 class ListMyBotsAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        bots = TelegramBot.objects.filter(user_id=request.user)
-        result = [
-            {
-                "bot_id": bot.id,
-                "bot_name": bot.bot_name,
-                "bot_token": bot.bot_token,
-                "bot_prompt": bot.bot_prompt,
-                "response_delay_seconds": bot.response_delay_seconds,
-                    "is_paused": bot.is_paused  # yangi maydon qo'shildi
-                }
-            for bot in bots
-        ]
-        return Response(result)
-
-
-class ConversationsAPIView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        user = request.user
-
-        bots = TelegramBot.objects.filter(user_id=user)
+        bots = Bot.objects.filter(user_id=request.user)
         result = []
 
         for bot in bots:
-            chat_ids = TelegramConversation.objects.filter(bot=bot).values_list('chat_id', flat=True).distinct()
+            telegram_bot = TelegramBot.objects.filter(bot=bot).first()
+            insta_acc = InstaAccess.objects.filter(bot=bot).first()
 
-            bot_data = {
+            result.append({
+                "bot_id": bot.id,
                 "bot_name": bot.bot_name,
-                "bot_token": bot.bot_token,
                 "bot_prompt": bot.bot_prompt,
-                "chats": []
-            }
-
-            for chat_id in chat_ids:
-                conversations = TelegramConversation.objects.filter(bot=bot, chat_id=chat_id).order_by('timestamp')
-
-                messages = []
-                for conv in conversations:
-                    messages.append({
-                        "sender": "user" if conv.is_user else "ai",
-                        "message_text": conv.message_text,
-                        "timestamp": conv.timestamp.isoformat(),
-                    })
-
-                # Foydalanuvchi haqidagi oxirgi ma'lumot
-                last_user_msg = conversations.filter(is_user=True).order_by('-timestamp').first()
-
-                bot_data["chats"].append({
-                    "chat_id": chat_id,
-                    "username": last_user_msg.username if last_user_msg else None,
-                    "first_name": last_user_msg.first_name if last_user_msg else None,
-                    "messages": messages
-                })
-
-            result.append(bot_data)
-
+                "response_delay_seconds": bot.response_delay_seconds,
+                "has_telegram": bool(telegram_bot),
+                "has_instagram": bool(insta_acc),
+                "telegram_username": getattr(telegram_bot, 'bot_token', None),
+                "is_paused": getattr(telegram_bot, 'is_paused', False)
+            })
         return Response(result)
-
-
 
 
 class UpdateBotAPIView(APIView):
@@ -513,12 +506,13 @@ class UpdateBotAPIView(APIView):
 
     def patch(self, request, bot_id):
         try:
-            bot = TelegramBot.objects.get(id=bot_id, user_id=request.user)
-        except TelegramBot.DoesNotExist:
+            bot = Bot.objects.get(id=bot_id, user_id=request.user)
+        except Bot.DoesNotExist:
             return Response({"error": "Bot topilmadi"}, status=status.HTTP_404_NOT_FOUND)
 
         updated = False
 
+        # === Bot asosiy maydonlari ===
         if 'bot_name' in request.data:
             bot.bot_name = request.data['bot_name']
             updated = True
@@ -527,54 +521,28 @@ class UpdateBotAPIView(APIView):
             bot.bot_prompt = request.data['bot_prompt']
             updated = True
 
-        if 'bot_token' in request.data:
-            new_token = request.data['bot_token']
-            if TelegramBot.objects.filter(bot_token=new_token).exclude(id=bot.id).exists():
-                return Response(
-                    {"error": "Bu token boshqa botga allaqachon biriktirilgan"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-            bot.bot_token = new_token
-            updated = True
-
         if 'response_delay_seconds' in request.data:
             try:
                 bot.response_delay_seconds = int(request.data['response_delay_seconds'])
                 updated = True
             except (ValueError, TypeError):
-                return Response(
-                    {"error": "response_delay_seconds butun son bo'lishi kerak"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                return Response({"error": "response_delay_seconds butun son bo‘lishi kerak"},
+                                status=status.HTTP_400_BAD_REQUEST)
 
-        # Yangi: is_paused maydonini yangilash
-        if 'is_paused' in request.data:
-            # is_paused boolean bo‘lishi kerak, string "true"/"false" ni ham qabul qilamiz
+        # === Telegram aloqasi bo‘lsa ===
+        telegram_bot = TelegramBot.objects.filter(bot=bot).first()
+        if telegram_bot and 'is_paused' in request.data:
             val = request.data['is_paused']
             if isinstance(val, bool):
-                bot.is_paused = val
+                telegram_bot.is_paused = val
             elif isinstance(val, str):
-                if val.lower() in ['true', '1']:
-                    bot.is_paused = True
-                elif val.lower() in ['false', '0']:
-                    bot.is_paused = False
-                else:
-                    return Response(
-                        {"error": "is_paused qiymati true yoki false bo'lishi kerak"},
-                        status=status.HTTP_400_BAD_REQUEST
-                    )
-            else:
-                return Response(
-                    {"error": "is_paused qiymati true yoki false bo'lishi kerak"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+                telegram_bot.is_paused = val.lower() in ['true', '1']
+            telegram_bot.save()
             updated = True
 
         if not updated:
-            return Response(
-                {"error": "Yangilash uchun hech qanday maydon berilmadi"},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({"error": "Yangilash uchun hech narsa yuborilmadi"},
+                            status=status.HTTP_400_BAD_REQUEST)
 
         bot.save()
         return Response({"message": "Bot ma'lumotlari yangilandi"})
@@ -585,12 +553,60 @@ class DeleteBotAPIView(APIView):
 
     def delete(self, request, bot_id):
         try:
-            bot = TelegramBot.objects.get(id=bot_id, user_id_id=request.user)
-        except TelegramBot.DoesNotExist:
+            bot = Bot.objects.get(id=bot_id, user_id=request.user)
+        except Bot.DoesNotExist:
             return Response({"error": "Bot topilmadi"}, status=404)
 
+        # Bilan bog‘langan child’larni ham o‘chirib tashlaymiz
+        TelegramBot.objects.filter(bot=bot).delete()
+        InstaAccess.objects.filter(bot=bot).delete()
         bot.delete()
-        return Response({"message": "Bot muvaffaqiyatli o‘chirildi"})
+
+        return Response({"message": "Bot va unga bog‘langan barcha integratsiyalar o‘chirildi"})
+
+
+class ConversationsAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        bots = Bot.objects.filter(user_id=user)
+        result = []
+
+        for bot in bots:
+            telegram_bot = TelegramBot.objects.filter(bot=bot).first()
+            if not telegram_bot:
+                continue
+
+            chat_ids = TelegramConversation.objects.filter(bot=telegram_bot).values_list('chat_id', flat=True).distinct()
+
+            bot_data = {
+                "bot_name": bot.bot_name,
+                "bot_prompt": bot.bot_prompt,
+                "chats": []
+            }
+
+            for chat_id in chat_ids:
+                conversations = TelegramConversation.objects.filter(bot=telegram_bot, chat_id=chat_id).order_by('timestamp')
+
+                messages = []
+                for conv in conversations:
+                    messages.append({
+                        "sender": "user" if conv.is_user else "ai",
+                        "message_text": conv.message_text,
+                        "timestamp": conv.timestamp.isoformat(),
+                    })
+
+                last_user_msg = conversations.filter(is_user=True).order_by('-timestamp').first()
+                bot_data["chats"].append({
+                    "chat_id": chat_id,
+                    "username": last_user_msg.username if last_user_msg else None,
+                    "first_name": last_user_msg.first_name if last_user_msg else None,
+                    "messages": messages
+                })
+
+            result.append(bot_data)
+        return Response(result)
 
 
 class DashboardAPIView(APIView):
@@ -598,24 +614,21 @@ class DashboardAPIView(APIView):
 
     def get(self, request):
         user = request.user
-        bots = TelegramBot.objects.filter(user_id=user)
-        bot_count = bots.count()
+        bots = Bot.objects.filter(user_id=user)
 
-        # Umumiy token usage
-        total_token_usage = bots.aggregate(Sum('token_usage'))['token_usage__sum'] or 0
+        # Faqat TelegramBot'lar orqali usage ni hisoblaymiz
+        telegram_bots = TelegramBot.objects.filter(bot__in=bots)
+        total_token_usage = telegram_bots.aggregate(Sum('token_usage'))['token_usage__sum'] or 0
 
-        # chat_id bo‘yicha unikal suhbatlar soni
-        unique_conversations = TelegramConversation.objects.filter(user=user) \
-            .values('chat_id') \
-            .distinct() \
-            .count()
+        unique_conversations = TelegramConversation.objects.filter(user=user).values('chat_id').distinct().count()
 
         return Response({
-            "your_bots": bot_count,
+            "your_bots": bots.count(),
             "conversations": unique_conversations,
-            "total_spending": round(total_token_usage * 0.02, 2),  # sent
+            "total_spending": round(total_token_usage * 0.02, 2),
             "api_usage": total_token_usage
         })
+
 
 
 class JobListAPIView(APIView):

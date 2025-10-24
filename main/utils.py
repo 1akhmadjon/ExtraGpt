@@ -38,3 +38,15 @@ def set_telegram_webhook(bot_token, webhook_url):
         data={'url': webhook_url}
     )
     return response
+
+
+def send_instagram_message(user_id, text, access_token):
+    url = f"https://graph.facebook.com/v19.0/me/messages?access_token={access_token}"
+    payload = {
+        "recipient": {"id": user_id},
+        "message": {"text": text}
+    }
+    response = requests.post(url, json=payload)
+    if not response.ok:
+        print(f"❌ Instagram message send failed: {response.text}")
+    return response

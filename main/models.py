@@ -32,15 +32,27 @@ class User(AbstractBaseUser):
     def __str__(self):
         return self.email
 
-
-class TelegramBot(models.Model):
-    user_id = models.ForeignKey(User, on_delete=models.CASCADE)
-    bot_name = models.CharField(max_length=50,blank=True,null=True)
-    bot_token = models.CharField(max_length=100,blank=True,null=True)
+class Bot(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    bot_name = models.CharField(max_length=100)
     bot_prompt = models.TextField(blank=True)
-    token_usage = models.IntegerField(default=0)
     response_delay_seconds = models.PositiveIntegerField(default=0)
     is_paused = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.bot_name
+
+
+
+class TelegramBot(models.Model):
+    bot = models.OneToOneField(Bot, on_delete=models.CASCADE, related_name='telegram')
+    bot_token = models.CharField(max_length=100, blank=True, null=True)
+    token_usage = models.IntegerField(default=0)
+
+    def __str__(self):
+        return f"TG: {self.bot.bot_name}"
+
 
 
 class TelegramConversation(models.Model):
@@ -64,3 +76,19 @@ class Job(models.Model):
 
     def __str__(self):
         return self.title
+
+
+
+class InstaAccess(models.Model):
+    bot = models.OneToOneField(Bot, on_delete=models.CASCADE, related_name='instagram', null=True, blank=True)
+    insta_id = models.CharField(max_length=100, unique=True)
+    username = models.CharField(max_length=150, blank=True, null=True)
+    account_type = models.CharField(max_length=50, blank=True, null=True)
+    token = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"IG: {self.username or self.insta_id}"
+
+
+

@@ -2,6 +2,7 @@ from django.urls import path
 
 from main.admin import UserListForAdminAPIView, UpdateUserByAdminAPIView, UserBotsAPIView, UpdateBotByAdminAPIView, \
     JobCreateAPIView, JobManageAPIView, DeleteUserByAdminAPIView, DashboardAdminAPIView
+from main.insta_api import  InstagramLoginURLView, InstagramAuthView, InstagramWebhookAPIView
 from main.views import (
     # HTML sahifalar (template views)
     home_view, register_view, login_view,
@@ -51,7 +52,7 @@ urlpatterns = [
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # 🎮 Playground sahifalari (frontend HTML sahifalar)
-    path('admin/', admin_view, name='admin'), 
+    path('admin/', admin_view, name='admin'),
     # 🎮 Simpler URLs for dashboard and other pages
     path('dashboard/', dashboard_view, name='dashboard'),
     path('mybots/', mybots_view, name='my_bots'),
@@ -81,4 +82,10 @@ urlpatterns = [
     path('api/user/bots/delete/<int:bot_id>/', DeleteBotAPIView.as_view(), name='delete-bot'),
 
     path('api/jobs/', JobListAPIView.as_view(), name='job-list'),
+
+    #Instagram Login APIs
+    path('webhook/', InstagramWebhookAPIView.as_view(), name='instagram_webhook'),
+    path('login/instagram', InstagramLoginURLView.as_view(), name='instagram_login'),
+    path('auth/instagram', InstagramAuthView.as_view(), name='instagram_auth'),
+
 ]
