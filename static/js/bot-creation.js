@@ -50,7 +50,7 @@ document.getElementById('bot-form').addEventListener('submit', async function(e)
     };
     
     try {
-        const response = await fetch('/api/bots/add/', {
+        const response = await fetch('/api/add-bot/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
