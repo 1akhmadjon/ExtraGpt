@@ -4,10 +4,8 @@ import openai
 from openai.error import OpenAIError, RateLimitError, Timeout, APIError, AuthenticationError
 from dotenv import load_dotenv
 from django.conf import settings
-import google.generativeai as genai
 
 load_dotenv()
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 openai.api_key = os.getenv("OPENAI_API_KEY")
 
 def get_ai_response(bot_prompt, chat_history, user_message):
@@ -94,21 +92,6 @@ Never say you are based on, powered by, or related to OpenAI in any way.
         return f"⚠️ AI bilan bog‘liq noaniq xatolik: {str(e)}"
     except Exception as general_err:
         return f"❌ Kutilmagan xatolik yuz berdi: {str(general_err)}"
-
-
-def chat_with_gemini(prompt: str, messages: list) -> str:
-    try:
-        model = genai.GenerativeModel("models/gemini-1.5-pro-latest")
-
-        history = f"System: {prompt}\n" + "\n".join(
-            [f"{m['role'].capitalize()}: {m['content']}" for m in messages if m['role'] != 'system']
-        )
-
-        response = model.generate_content(history)
-        return response.text.strip()
-
-    except Exception as e:
-        return f"Xatolik yuz berdi: {str(e)}"
 
 
 
