@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/api/user/bots/update/${botId}/`,
+        `https://www.extra-gpt.com//api/user/bots/update/${botId}/`,
         {
           method: "PATCH",
           headers: {
@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/api/user/bots/delete/${botId}/`,
+        `https://www.extra-gpt.com//api/user/bots/delete/${botId}/`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${jwt}` },

@@ -22,7 +22,7 @@ from .ai_functions import (
     chat_with_deepseek,
     chat_with_gemini,
 )
-from .models import User, TelegramConversation, TelegramBot, Job, InstaAccess, Bot
+from .models import User, TelegramConversation, TelegramBot, Job, InstaAccess, Bot, InstagramConversation
 from rest_framework import status
 from dotenv import load_dotenv
 
@@ -384,16 +384,18 @@ class AIChatAPIView(APIView):
                 {"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 
-
 @method_decorator(csrf_exempt, name="dispatch")
 class TelegramWebhookAPIView(APIView):
     def post(self, request, token):
+        chat_id = None  # ⚠️ oldindan e’lon qilamiz, exceptda ishlashi uchun
         try:
-            bot = TelegramBot.objects.filter(bot_token=token).first()
-            if not bot:
+            telegram_bot = TelegramBot.objects.filter(bot_token=token).first()
+            if not telegram_bot:
                 return Response({"error": "Bot not found"}, status=404)
 
-            # Bot pauzada bo‘lsa hech nima qilmaymiz
+            bot = telegram_bot.bot  # asosiy Bot modeli
+
+            # ✅ Bot pauzada bo‘lsa, javob qaytarmaymiz
             if bot.is_paused:
                 return Response(
                     {"status": "bot is paused, no response sent"}, status=200
@@ -411,18 +413,14 @@ class TelegramWebhookAPIView(APIView):
             username = message["chat"].get("username") or None
             first_name = message["chat"].get("first_name") or None
 
-            bot = TelegramBot.objects.filter(bot_token=token).first()
-            if not bot:
-                return Response({"error": "Bot not found"}, status=404)
-
             # 🧠 Tarixni olish
-            chat_history = build_chat_history(bot, chat_id)
+            chat_history = build_chat_history(telegram_bot, chat_id)
 
             # 📥 Foydalanuvchi xabarini saqlash
             TelegramConversation.objects.create(
                 chat_id=chat_id,
-                user=bot.user_id,
-                bot=bot,
+                user=bot.user,
+                bot=telegram_bot,
                 is_user=True,
                 message_text=user_text,
                 username=username,
@@ -434,15 +432,16 @@ class TelegramWebhookAPIView(APIView):
 
             delay_seconds = bot.response_delay_seconds or 0
             sleep(delay_seconds)
+
             # 🔢 Token usage ni TelegramBot modelida +1 qilamiz
-            bot.token_usage += 1
-            bot.save()
+            telegram_bot.token_usage += 1
+            telegram_bot.save()
 
             # 📤 AI javobini bazaga saqlash
             TelegramConversation.objects.create(
                 chat_id=chat_id,
-                user=bot.user_id,
-                bot=bot,
+                user=bot.user,
+                bot=telegram_bot,
                 is_user=False,
                 message_text=ai_message,
                 username=username,
@@ -456,13 +455,18 @@ class TelegramWebhookAPIView(APIView):
             )
 
         except Exception as e:
-            requests.post(
-                f"https://api.telegram.org/bot{token}/sendMessage",
-                json={"chat_id": chat_id, "text": f"❌ Xatolik: {str(e)}"},
-            )
+            # ⚠️ chat_id mavjud bo‘lmasa ham xatolik yuborish uchun himoya
+            if chat_id:
+                try:
+                    requests.post(
+                        f"https://api.telegram.org/bot{token}/sendMessage",
+                        json={"chat_id": chat_id, "text": f"❌ Xatolik: {str(e)}"},
+                    )
+                except:
+                    pass
+            print("❌ Telegram Webhook Error:", e)
 
         return Response({"status": "ok"})
-
 
 class AddBotAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -523,7 +527,7 @@ class AddBotAPIView(APIView):
                 bot_token=telegram_token,
             )
 
-            webhook_url = f"https://25d0fe4459c2.ngrok-free.app/api/telegram/webhook/{telegram_token}/"
+            webhook_url = f"https://www.extra-gpt.com//api/telegram/webhook/{telegram_token}/"
             webhook_response = set_telegram_webhook(telegram_token, webhook_url)
 
             if not webhook_response.ok:
@@ -617,22 +621,80 @@ class UpdateBotAPIView(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-        # === Telegram aloqasi bo‘lsa ===
+        # === Telegram bog‘langan bo‘lsa ===
         telegram_bot = TelegramBot.objects.filter(bot=bot).first()
-        if telegram_bot and "is_paused" in request.data:
+
+        # pause status
+        if "is_paused" in request.data:
             val = request.data["is_paused"]
             if isinstance(val, bool):
-                telegram_bot.is_paused = val
+                bot.is_paused = val
             elif isinstance(val, str):
-                telegram_bot.is_paused = val.lower() in ["true", "1"]
-            telegram_bot.save()
+                bot.is_paused = val.lower() in ["true", "1"]
             updated = True
 
-        if "instagram_id" in request.data:
-            insta_id = request.data["instagram_id"]
-            if insta_id:
-                insta_access, created = InstaAccess.objects.get_or_create(bot=bot)
-                insta_access.insta_id = insta_id
+        # === Telegram token yangilansa (yoki bor bo‘lsa, webhook check) ===
+        if "bot_token" in request.data:
+            new_token = request.data["bot_token"].strip()
+            if not new_token:
+                return Response(
+                    {"error": "Telegram bot token bo‘sh bo‘lmasligi kerak"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # Token o‘zgargan bo‘lsa — yangilaymiz yoki yaratamiz
+            if not telegram_bot:
+                telegram_bot = TelegramBot.objects.create(bot=bot, bot_token=new_token)
+            else:
+                telegram_bot.bot_token = new_token
+                telegram_bot.save()
+
+            # 1️⃣ Bot tokenni tekshiramiz
+            bot_username = validate_telegram_bot_token(new_token)
+            if not bot_username:
+                return Response(
+                    {"error": "Yaroqsiz Telegram bot token."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # 2️⃣ Webhook holatini tekshiramiz
+            get_webhook_url = f"https://api.telegram.org/bot{new_token}/getWebhookInfo"
+            webhook_info = requests.get(get_webhook_url).json()
+
+            is_connected = webhook_info.get("ok") and webhook_info["result"].get("url")
+
+            if not is_connected:
+                # 3️⃣ Agar webhook ulanmagan bo‘lsa, qayta ulaymiz
+                webhook_url = f"https://www.extra-gpt.com//api/telegram/webhook/{new_token}/"
+                response = set_telegram_webhook(new_token, webhook_url)
+                if not response.ok:
+                    return Response(
+                        {
+                            "error": "Webhook ulanmagan, va qayta ulashda xatolik bo‘ldi.",
+                            "telegram_error": response.text,
+                        },
+                        status=status.HTTP_206_PARTIAL_CONTENT,
+                    )
+
+            updated = True
+
+        # === Instagram ma'lumotlarini yangilash ===
+        if "insta_id" in request.data or "insta_token" in request.data:
+            insta_id = request.data.get("insta_id")
+            insta_token = request.data.get("insta_token")
+            insta_username = request.data.get("insta_username")
+            insta_account_type = request.data.get("insta_account_type")
+
+            if insta_id or insta_token:
+                insta_access, _ = InstaAccess.objects.get_or_create(bot=bot)
+                if insta_id:
+                    insta_access.insta_id = insta_id
+                if insta_token:
+                    insta_access.token = insta_token
+                if insta_username:
+                    insta_access.username = insta_username
+                if insta_account_type:
+                    insta_access.account_type = insta_account_type
                 insta_access.save()
             else:
                 InstaAccess.objects.filter(bot=bot).delete()
@@ -646,6 +708,8 @@ class UpdateBotAPIView(APIView):
 
         bot.save()
         return Response({"message": "Bot ma'lumotlari yangilandi"})
+
+
 
 
 class DeleteBotAPIView(APIView):
@@ -677,14 +741,10 @@ class ConversationsAPIView(APIView):
 
         for bot in bots:
             telegram_bot = TelegramBot.objects.filter(bot=bot).first()
-            if not telegram_bot:
-                continue
+            instagram_bot = InstaAccess.objects.filter(bot=bot).first()  # ✅ InstaAccess o‘rniga
 
-            chat_ids = (
-                TelegramConversation.objects.filter(bot=telegram_bot)
-                .values_list("chat_id", flat=True)
-                .distinct()
-            )
+            if not telegram_bot and not instagram_bot:
+                continue
 
             bot_data = {
                 "bot_name": bot.bot_name,
@@ -692,36 +752,82 @@ class ConversationsAPIView(APIView):
                 "chats": [],
             }
 
-            for chat_id in chat_ids:
-                conversations = TelegramConversation.objects.filter(
-                    bot=telegram_bot, chat_id=chat_id
-                ).order_by("timestamp")
+            # ======= TELEGRAM CHATLAR =======
+            if telegram_bot:
+                chat_ids = (
+                    TelegramConversation.objects.filter(bot=telegram_bot)
+                    .values_list("chat_id", flat=True)
+                    .distinct()
+                )
 
-                messages = []
-                for conv in conversations:
-                    messages.append(
+                for chat_id in chat_ids:
+                    conversations = TelegramConversation.objects.filter(
+                        bot=telegram_bot, chat_id=chat_id
+                    ).order_by("timestamp")
+
+                    messages = []
+                    for conv in conversations:
+                        messages.append(
+                            {
+                                "sender": "user" if conv.is_user else "ai",
+                                "message_text": conv.message_text,
+                                "timestamp": conv.timestamp.isoformat(),
+                            }
+                        )
+
+                    last_user_msg = (
+                        conversations.filter(is_user=True).order_by("-timestamp").first()
+                    )
+                    bot_data["chats"].append(
                         {
-                            "sender": "user" if conv.is_user else "ai",
-                            "message_text": conv.message_text,
-                            "timestamp": conv.timestamp.isoformat(),
+                            "chat_id": chat_id,
+                            "username": last_user_msg.username if last_user_msg else None,
+                            "first_name": last_user_msg.first_name
+                            if last_user_msg
+                            else None,
+                            "messages": messages,
                         }
                     )
 
-                last_user_msg = (
-                    conversations.filter(is_user=True).order_by("-timestamp").first()
-                )
-                bot_data["chats"].append(
-                    {
-                        "chat_id": chat_id,
-                        "username": last_user_msg.username if last_user_msg else None,
-                        "first_name": last_user_msg.first_name
-                        if last_user_msg
-                        else None,
-                        "messages": messages,
-                    }
+            # ======= INSTAGRAM CHATLAR =======
+            if instagram_bot:
+                ig_chat_ids = (
+                    InstagramConversation.objects.filter(bot=bot)
+                    .values_list("chat_id", flat=True)
+                    .distinct()
                 )
 
+                for chat_id in ig_chat_ids:
+                    ig_conversations = InstagramConversation.objects.filter(
+                        bot=bot, chat_id=chat_id
+                    ).order_by("timestamp")
+                    ig_messages = []
+                    for conv in ig_conversations:
+                        ig_messages.append(
+                            {
+                                "sender": "user" if conv.is_user else "ai",
+                                "message_text": conv.message_text,
+                                "timestamp": conv.timestamp.isoformat(),
+                            }
+                        )
+
+                    last_ig_user_msg = (
+                        ig_conversations.filter(is_user=True)
+                        .order_by("-timestamp")
+                        .first()
+                    )
+
+                    bot_data["chats"].append(
+                        {
+                            "chat_id": chat_id,
+                            "username": chat_id,  # ✅ InstaAccess dan username
+                            "first_name": None,
+                            "messages": ig_messages,
+                        }
+                    )
+
             result.append(bot_data)
+
         return Response(result)
 
 

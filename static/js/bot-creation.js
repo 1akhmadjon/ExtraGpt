@@ -1,83 +1,107 @@
-let instagramData = null;
+document.addEventListener("DOMContentLoaded", () => {
+    console.log("✅ bot-creation.js yuklandi");
 
-// Handle Instagram connection
-function handleInstagramConnect() {
-    // Open Instagram auth in a popup
-    const popup = window.open('/login/instagram', 'Instagram Login',
-        'width=600,height=700,left=200,top=100');
-
-    // Listen for messages from the popup
-    window.addEventListener('message', function (event) {
-        if (event.data.type === 'INSTAGRAM_AUTH_SUCCESS') {
-            instagramData = event.data;
-            updateInstagramStatus(true, event.data.username);
-
-            // Store the Instagram data in hidden fields
-            document.getElementById('instagram_token').value = event.data.access_token;
-            document.getElementById('instagram_user_id').value = event.data.user_id;
-        }
-    }, false);
-}
-
-// Update the Instagram connection status
-function updateInstagramStatus(connected, username = '') {
-    const section = document.querySelector('.platform-section:nth-child(2)');
-    const status = document.getElementById('insta-status');
-    const button = document.getElementById('connect-instagram');
-
-    if (connected) {
-        section.classList.add('connected');
-        status.textContent = `Connected as @${username}`;
-        button.textContent = '✓ Connected';
-    } else {
-        section.classList.remove('connected');
-        status.textContent = 'Not connected';
-        button.textContent = '🔗 Connect Instagram';
-    }
-}
-
-// Handle form submission
-document.getElementById('bot-form').addEventListener('submit', async function (e) {
-    e.preventDefault();
-
-    const formData = new FormData(this);
-    const data = {
-        bot_name: formData.get('bot_name'),
-        instructions: formData.get('instructions'),
-        telegram_token: formData.get('bot_token'),
-        instagram_token: formData.get('instagram_token'),
-        instagram_user_id: formData.get('instagram_user_id')
-    };
-
-    try {
-        const response = await fetch('/api/add-bot/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(data)
+    // === INSTAGRAM CONNECT BUTTON ===
+    const instaBtn = document.getElementById("connect-instagram");
+    if (instaBtn) {
+        instaBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            console.log("🔗 Instagram connect bosildi");
+            // Shu oynaning o‘zida ochiladi
+            window.location.href = "/login/instagram";
         });
+    }
 
-        if (response.ok) {
-            const result = await response.json();
-            window.location.href = '/mybots';
-        } else {
-            const error = await response.json();
-            showError(error.message || 'Failed to create bot');
-        }
-    } catch (error) {
-        showError('Network error occurred');
+    // === FORM HANDLE ===
+    const botForm = document.getElementById("bot-form");
+    if (botForm) {
+        botForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            console.log("🚀 Bot form yuborilmoqda...");
+
+            const formData = new FormData(botForm);
+            const data = {
+                bot_name: formData.get("bot_name"),
+                instructions: formData.get("instructions"),
+                telegram_token: formData.get("bot_token"),
+                instagram_token: formData.get("instagram_token"),
+                instagram_user_id: formData.get("instagram_user_id"),
+            };
+
+            // 🔒 Validatsiya
+            if (!data.bot_name || !data.instructions) {
+                showError("Please fill in all required fields.");
+                return;
+            }
+
+            if (!data.telegram_token && !data.instagram_token) {
+                showError("At least one integration (Telegram or Instagram) is required.");
+                return;
+            }
+
+            const submitBtn = document.getElementById("submit-btn");
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Adding...";
+
+            try {
+                const response = await fetch("/api/add-bot/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCSRFToken(),
+                    },
+                    body: JSON.stringify(data),
+                });
+
+                if (response.ok) {
+                    showSuccess("✅ Bot created successfully!");
+                    const result = await response.json();
+                    console.log("🧩 Server javobi:", result);
+
+                    setTimeout(() => {
+                        window.location.href = "/mybots/";
+                    }, 1200);
+                } else {
+                    const err = await response.json();
+                    showError(err.detail || err.message || "Failed to create bot");
+                }
+            } catch (err) {
+                console.error("❌ Xato:", err);
+                showError("Network error occurred.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Add Bot";
+            }
+        });
     }
 });
 
-// Show error message
-function showError(message) {
-    const messageElement = document.getElementById('response-message');
-    messageElement.textContent = message;
-    messageElement.style.color = '#ff4444';
-    messageElement.style.display = 'block';
+// === CSRF TOKEN olish (Django uchun majburiy) ===
+function getCSRFToken() {
+    const name = "csrftoken";
+    const cookies = document.cookie.split(";");
+    for (let cookie of cookies) {
+        const c = cookie.trim();
+        if (c.startsWith(name + "=")) {
+            return c.substring(name.length + 1);
+        }
+    }
+    return "";
+}
 
-    setTimeout(() => {
-        messageElement.style.display = 'none';
-    }, 5000);
+// === ERROR / SUCCESS xabarlari ===
+function showError(msg) {
+    const el = document.getElementById("response-message");
+    el.textContent = msg;
+    el.style.color = "#ff4444";
+    el.style.display = "block";
+    setTimeout(() => (el.style.display = "none"), 5000);
+}
+
+function showSuccess(msg) {
+    const el = document.getElementById("response-message");
+    el.textContent = msg;
+    el.style.color = "#2ecc71";
+    el.style.display = "block";
 }

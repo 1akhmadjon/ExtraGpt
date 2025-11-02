@@ -60,7 +60,7 @@ class TelegramConversation(models.Model):
     username = models.CharField(max_length=150, null=True, blank=True)  # Telegram @username
     first_name = models.CharField(max_length=150, null=True, blank=True)
     user = models.ForeignKey('User', on_delete=models.CASCADE)
-    bot = models.ForeignKey('TelegramBot', on_delete=models.CASCADE)
+    bot = models.ForeignKey('TelegramBot', on_delete=models.CASCADE, blank=True, null=True)
     is_user = models.BooleanField()  # True for user, False for bot/AI
     message_text = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
@@ -81,7 +81,7 @@ class Job(models.Model):
 
 class InstaAccess(models.Model):
     bot = models.OneToOneField(Bot, on_delete=models.CASCADE, related_name='instagram', null=True, blank=True)
-    insta_id = models.CharField(max_length=100, unique=True)
+    insta_id = models.CharField(max_length=100)
     username = models.CharField(max_length=150, blank=True, null=True)
     account_type = models.CharField(max_length=50, blank=True, null=True)
     token = models.TextField()
@@ -92,3 +92,14 @@ class InstaAccess(models.Model):
 
 
 
+class InstagramConversation(models.Model):
+    chat_id = models.CharField(max_length=100)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    bot = models.ForeignKey(Bot, on_delete=models.CASCADE, blank=True, null=True)
+    is_user = models.BooleanField()  # True = user xabari, False = bot javobi
+    message_text = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        who = "User" if self.is_user else "Bot"
+        return f"IG {who} [{self.chat_id}]: {self.message_text[:40]}"

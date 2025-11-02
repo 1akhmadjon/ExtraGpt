@@ -45,7 +45,7 @@ function showSection(section) {
 // Keep existing fetchUsers and fetchBots functions
 async function fetchUsers() {
   try {
-    const res = await fetch('http://127.0.0.1:8000/admin/users/', { headers: authHeaders });
+    const res = await fetch('https://www.extra-gpt.com//admin/users/', { headers: authHeaders });
     if (!res.ok) throw new Error('Failed to fetch users');
     const users = await res.json();
     const tbody = document.getElementById('usersTableBody');
@@ -62,7 +62,7 @@ async function fetchUsers() {
 
 async function fetchBots() {
   try {
-    const res = await fetch('http://127.0.0.1:8000/admin/bots/', { headers: authHeaders });
+    const res = await fetch('https://www.extra-gpt.com//admin/bots/', { headers: authHeaders });
     if (!res.ok) throw new Error('Failed to fetch bots');
     const bots = await res.json();
     const tbody = document.getElementById('botsTableBody');
@@ -80,7 +80,7 @@ async function fetchBots() {
 // Enhanced Jobs Management
 async function fetchJobs() {
   try {
-    const res = await fetch('http://127.0.0.1:8000/admin/jobs/', { headers: authHeaders });
+    const res = await fetch('https://www.extra-gpt.com//admin/jobs/', { headers: authHeaders });
     if (!res.ok) throw new Error('Failed to fetch jobs');
     const jobs = await res.json();
     const tbody = document.getElementById('jobsTableBody');
@@ -114,7 +114,7 @@ async function createJob() {
   }
 
   try {
-    const res = await fetch('http://127.0.0.1:8000/admin/jobs/create/', {
+    const res = await fetch('https://www.extra-gpt.com//admin/jobs/create/', {
       method: 'POST',
       headers: authHeaders,
       body: JSON.stringify({
@@ -166,7 +166,7 @@ async function updateJob() {
   }
 
   try {
-    const res = await fetch(`http://127.0.0.1:8000/admin/jobs/`, {
+    const res = await fetch(`https://www.extra-gpt.com//admin/jobs/`, {
       method: 'PUT',
       headers: authHeaders,
       body: JSON.stringify({
@@ -196,7 +196,7 @@ async function deleteJob(id) {
   }
 
   try {
-    const res = await fetch(`http://127.0.0.1:8000/admin/jobs/`, {
+    const res = await fetch(`https://www.extra-gpt.com//admin/jobs/`, {
       method: 'DELETE',
       headers: authHeaders,
       body: JSON.stringify({ id: parseInt(id) }),
