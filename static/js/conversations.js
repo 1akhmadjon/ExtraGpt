@@ -86,7 +86,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // API URL: try same-origin first; change if you need remote ngrok
   const API_URL = `${window.location.origin}/api/user/bots/chats/`;
   // If you need to use external ngrok, uncomment and set below:
-  // const API_URL = "https://www.extra-gpt.com//api/user/bots/chats/";
+  // const API_URL = "https://www.extra-gpt.com/api/user/bots/chats/";
 
   async function fetchBots() {
     try {

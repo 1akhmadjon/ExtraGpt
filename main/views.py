@@ -20,7 +20,6 @@ from .ai_functions import (
     get_ai_response,
     chat_with_gpt,
     chat_with_deepseek,
-    chat_with_gemini,
 )
 from .models import User, TelegramConversation, TelegramBot, Job, InstaAccess, Bot, InstagramConversation
 from rest_framework import status
@@ -526,8 +525,7 @@ class AddBotAPIView(APIView):
                 bot=bot,
                 bot_token=telegram_token,
             )
-
-            webhook_url = f"https://www.extra-gpt.com//api/telegram/webhook/{telegram_token}/"
+            webhook_url = f"https://www.extra-gpt.com/api/telegram/webhook/{telegram_token}/"
             webhook_response = set_telegram_webhook(telegram_token, webhook_url)
 
             if not webhook_response.ok:
@@ -665,7 +663,7 @@ class UpdateBotAPIView(APIView):
 
             if not is_connected:
                 # 3️⃣ Agar webhook ulanmagan bo‘lsa, qayta ulaymiz
-                webhook_url = f"https://www.extra-gpt.com//api/telegram/webhook/{new_token}/"
+                webhook_url = f"https://www.extra-gpt.com/api/telegram/webhook/{new_token}/"
                 response = set_telegram_webhook(new_token, webhook_url)
                 if not response.ok:
                     return Response(

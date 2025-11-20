@@ -138,7 +138,7 @@ STATICFILES_DIRS = [
 
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://www.extra-gpt.com/",  # sening yangi ngrok URL’ing
+    "https://www.extra-gpt.com",  # sening yangi ngrok URL’ing
 ]
 
 # Default primary key field type

@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const password = formData.get('password');
 
     try {
-      const response = await fetch('https://www.extra-gpt.com//api/login/', {
+      const response = await fetch('https://www.extra-gpt.com/api/login/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
